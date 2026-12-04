@@ -1,23 +1,42 @@
-# FreeCAD workspace: kost design
+# 3D workspace
 
-| Folder | What goes here |
+One folder per project. Each project keeps its models, scripts, images and notes together.
+
+```
+<project>/
+  freecad/   .FCStd models (+ .FCBak backups) and the Python scripts that build them
+  blender/   .blend files, only when the project uses Blender
+  images/    PNG/JPG renders and drawings
+  notes/     the project's notes (topic.md) and reports (.docx, .pdf)
+  .gitignore ignores images/ (renders are regenerated, not versioned)
+_shared/
+  guides/    setup guides and reference PDFs
+  notes/     general learning notes (e.g. freecad-introduction.md)
+  scripts/   helper scripts used by more than one project (when there are any)
+```
+
+| Project | What it is |
 |---|---|
-| `notes/` | My learning notes, numbered `NN-topic.md`, plus all reports and documents (.docx, .pdf) |
-| `guides/` | Setup guides and reference PDFs |
-| `models/exercises/` | Practice models (e.g. `kost-room-test_v01.FCStd`) |
-| `models/kost/` | The real kost design |
-| `models/<project>/` | Other projects (`kandang/`, `desk-setup/`, `flame-pot/`) |
-| `scripts/` | Python macros written by me or Claude |
-| `images/<project>/` | All images (PNG/JPG renders and drawings), one subfolder per project mirroring `models/` (`kost/`, `kandang/`, `exercises/`, `desk-setup/`, `flame-pot/`) |
+| `kost/` | The real kost (boarding house) design |
+| `kandang/` | Chicken coop (layers + broiler) |
+| `desk-setup/` | Coffee-oriented programmer desk setup (v01, v02) |
+| `flame-pot/` | Wavy plant pot for 3D printing |
+| `exercises/` | Practice models (`test-part_v01`, `kost-room-test_v01`) |
 
 ## Naming rules
 
 - Lowercase, hyphens between words, no spaces.
 - Models: `<subject>_v<NN>.FCStd`, e.g. `kost_ground-floor_v01.FCStd`. Bump the version only at real milestones; FreeCAD keeps `.FCBak` backups on its own.
-- Notes: `NN-topic.md`.
-- Exports: model name + date, e.g. `kost_ground-floor_v03_2026-12-01.ifc`.
-- Where outputs go, by type, using the project folder name from `models/`:
-  - Images: `images/<project>/`, e.g. `images/kost/kost_konsep_v01_<view>_<date>.png`.
-  - Documents and PDFs: `notes/`, e.g. `notes/kost_konsep_v01_laporan_2026-11-15.pdf`.
-  - CAD/print files (3MF / STEP / IFC) are not kept: export them from the `.FCStd` in `models/` when needed.
-- New project = new folder in `models/` and `images/`.
+- Scripts: named after the model they build, e.g. `kost_konsep_v01.py`, `kost_konsep_v01_plans.py`.
+- Notes: `topic.md`, no number prefix, e.g. `kandang/notes/kandang-ayam-v01.md`.
+- Images and reports: model name + view + date, e.g. `kost/images/kost_konsep_v01_denah-lantai1_2026-11-15.png`, `kost/notes/kost_konsep_v01_laporan_2026-11-15.pdf`.
+- CAD/print files (3MF / STEP / IFC) are not kept: export them from the `.FCStd` when needed.
+- New project = new folder with `freecad/`, `images/`, `notes/` and a `.gitignore` containing `images/`.
+
+## Scripts and paths
+
+Scripts find their project folder on their own (`PROJ` checks `C:\le\3d\<project>` first and falls back to the old `C:\le\freecad\<project>` path). Run a FreeCAD script with, for example:
+
+```python
+g = {"AUTORUN": False}; exec(open(r"C:\le\3d\kandang\freecad\kandang-ayam_v01.py", encoding="utf-8-sig").read(), g)
+```
