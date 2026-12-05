@@ -1,0 +1,42 @@
+# Desk setup by profession: Content Creator (v01)
+
+A top-down flat-lay "photo" of a desk where the objects tell you the owner makes videos for a living.
+Built entirely in Blender 5.3 (Cycles, OptiX on the RTX 3050), no FreeCAD step.
+
+- Script: `blender/desk-setup-profession_v01_blender.py` (builds everything: meshes, materials, painted screen images, lights, camera, render, post)
+- Blender file: `blender/desk-setup-profession_v01.blend` (written by the script)
+- Render: `images/desk-setup-profession_v01_content-creator-topdown_2026-12-05.png` (3000x2000)
+
+## Run
+From a terminal, so the MCP-connected Blender stays free:
+
+```
+"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P desk-setup-profession_v01_blender.py -- build preview
+"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P desk-setup-profession_v01_blender.py -- build final
+```
+
+`preview` = 960x640 at 96 samples, `mid` = 1800x1200 at 256, `final` = 3000x2000 at 1024 plus post (vignette + film grain).
+Set `CC_SCRATCH` to put preview/raw files somewhere other than `blender/`.
+
+## What's on the desk (the story)
+- Laptop with an editing timeline (media bin, program monitor with a vlog frame and lower-third, video/B-roll/voice/SFX/music tracks, playhead), post-it "export 4K @ 60fps".
+- Mirrorless camera with 35mm lens and strap, spare lens standing on its rear cap, lens cap.
+- Wireless lav mic kit (two transmitters + receiver with level meter), USB podcast mic with cable.
+- Storyboard sticky notes: 1 HOOK, 2 B-ROLL, 3 TALK, 4 CTA (sketched frames), plus an upload to-do note and a marker.
+- Clapperboard ("VLOG #24, scene 04 take 2"), ring light (cropped at the corner).
+- Phone showing a creator profile grid, mini tripod with phone clamp.
+- SD cards (64/128/256GB) + card reader, two spare batteries, external SSD cabled to the laptop.
+- Over-ear headphones, coffee in a stoneware mug on a saucer with spoon.
+- Oak desk with a dark felt desk mat.
+
+## Realism tricks
+- 50mm lens at 1.47 m, f/4.5, 7-blade aperture, camera tilted under 1 degree (handheld feel).
+- One window area light from the upper left + white bounce card on the right + dim sky world.
+- Imperfections: dust specks and an old coffee-ring stain on the wood, lint on the felt, smudges on screens, curled sticky-note edges, jittered hand-drawn lines.
+- AgX Medium High Contrast, exposure -0.6; compositor lens distortion with slight dispersion and soft bloom; numpy post for vignette and luminance grain.
+- No brands: the camera says "FX-7 MkII", nothing else carries a logo.
+
+## Ideas for v02
+- Image-based wood / felt textures for even more detail.
+- A plant shadow (gobo) falling across the desk, or a hand reaching into frame.
+- Other professions with the same script structure (`build_all` swaps the props).

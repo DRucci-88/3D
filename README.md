@@ -21,6 +21,7 @@ _shared/
 | `kost/` | The real kost (boarding house) design |
 | `kandang/` | Chicken coop (layers + broiler) |
 | `desk-setup/` | Coffee-oriented programmer desk setup (v01, v02) |
+| `desk-setup-profession/` | Top-down flat-lay desks that reveal a profession (v01: content creator, Blender only) |
 | `flame-pot/` | Wavy plant pot for 3D printing |
 | `exercises/` | Practice models (`test-part_v01`, `kost-room-test_v01`) |
 
