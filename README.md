@@ -7,8 +7,9 @@ One folder per project. Each project keeps its models, scripts, images and notes
   freecad/   .FCStd models (+ .FCBak backups) and the Python scripts that build them
   blender/   .blend files, only when the project uses Blender
   images/    PNG/JPG renders and drawings
+  videos/    MP4 animations, only when the project has them
   notes/     the project's notes (topic.md) and reports (.docx, .pdf)
-  .gitignore ignores images/ (renders are regenerated, not versioned)
+  .gitignore ignores images/ and videos/ (renders are regenerated, not versioned)
 _shared/
   guides/    setup guides and reference PDFs
   notes/     general learning notes (e.g. freecad-introduction.md)
@@ -29,6 +30,7 @@ _shared/
 - Models: `<subject>_v<NN>.FCStd`, e.g. `kost_ground-floor_v01.FCStd`. Bump the version only at real milestones; FreeCAD keeps `.FCBak` backups on its own.
 - Scripts: named after the model they build, e.g. `kost_konsep_v01.py`, `kost_konsep_v01_plans.py`.
 - Notes: `topic.md`, no number prefix, e.g. `kandang/notes/kandang-ayam-v01.md`.
+- Videos: same naming as images, in `videos/`, e.g. `desk-setup/videos/desk-setup_v02_blender-flythrough_2026-12-05.mp4`.
 - Images and reports: model name + view + date, e.g. `kost/images/kost_konsep_v01_denah-lantai1_2026-11-15.png`, `kost/notes/kost_konsep_v01_laporan_2026-11-15.pdf`.
 - CAD/print files (3MF / STEP / IFC) are not kept: export them from the `.FCStd` when needed.
 - New project = new folder with `freecad/`, `images/`, `notes/` and a `.gitignore` containing `images/`.
