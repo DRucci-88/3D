@@ -63,3 +63,25 @@ Set `CC_SCRATCH` to put preview/raw files somewhere other than `blender/`.
 ## Look
 White quartz counter, cool window light (exposure -1.55), the same 50mm f/4.5 camera, vignette and grain as v01.
 Thin clear plastics (blister domes, badge holder, glasses lenses) use a transparent+glossy "film" shader rather than refraction, which rendered them as dark chrome.
+
+---
+
+# Farmer Animal / livestock farmer (farmer-animal v01)
+
+- Script: `blender/desk-setup-profession_farmer-animal_v01_blender.py`. It loads the pharmacist script, which loads the content-creator script, so keep all three together.
+- Blender file: `blender/desk-setup-profession_farmer-animal_v01.blend`
+- Render: `images/desk-setup-profession_farmer-animal_v01_topdown_2026-12-05.png` (3000x2000, 1024 samples, about 1.5 minutes)
+- Run: `blender -b -P desk-setup-profession_farmer-animal_v01_blender.py -- build final`
+
+## What's on the table
+- Weathered barn-plank table with gaps, knots and dirt, with straw scattered over everything
+- A pulp egg flat with 24 brown and white eggs (6 empty cells) and two loose eggs, plus hen feathers
+- An open farm ledger: "EGG LOG - DEC 2026" (pen A/B counts, feed kg, notes) and "VACCINES & HERD" (ND-IB, Gumboro, fowl pox, cattle A-117 calving, shopping list), with a carpenter pencil
+- Yellow cattle ear tags A-121 / A-122 / A-118 (one dirty) with their male buttons and a tag applicator
+- ND-IB live vaccine vials and a 10 ml syringe with a capped needle
+- A rubber feed pan full of layer pellets, spilled pellets and corn, and a "LAYER FEED 50 kg" burlap sack
+- Orange baler twine, a straw hat, an enamel camp mug of coffee, a pocket knife and keys with a "TRACTOR" fob
+
+## Look
+Late-afternoon warm sun (sun lamp, 2.5 degree angle) plus soft sky and a dim window fill, exposure -0.7. Same camera, lens distortion, vignette and grain as the others.
+I swapped work gloves for the feed sack: the modelled gloves looked like mannequin hands.
