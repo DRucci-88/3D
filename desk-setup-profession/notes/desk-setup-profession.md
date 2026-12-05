@@ -40,3 +40,26 @@ Set `CC_SCRATCH` to put preview/raw files somewhere other than `blender/`.
 - Image-based wood / felt textures for even more detail.
 - A plant shadow (gobo) falling across the desk, or a hand reaching into frame.
 - Other professions with the same script structure (`build_all` swaps the props).
+
+---
+
+# Pharmacist (pharmacist v01)
+
+- Script: `blender/desk-setup-profession_pharmacist_v01_blender.py`. It loads the content-creator script as a helper library (meshes, materials, notes, lights, camera, render, post), so keep both files together.
+- Blender file: `blender/desk-setup-profession_pharmacist_v01.blend`
+- Render: `images/desk-setup-profession_pharmacist_v01_topdown_2026-12-05.png` (3000x2000, 1024 samples, about 2 minutes)
+- Run: `blender -b -P desk-setup-profession_pharmacist_v01_blender.py -- build final`
+
+## What's on the desk
+- A pill counting tray with a spatula, tablets counted off in fives, and the trough lid open
+- Amber prescription vials: two standing (caps say "PUSH DOWN & TURN"), one open on its side with amoxicillin capsules spilling out, one closed (metformin)
+- Blister packs (tablets and capsules, some already pushed out), a 7-day pill organizer with Tue/Wed open
+- Prescriptions with handwritten Rx lines, red tick marks and a red "DISPENSED" stamp, plus a ballpoint pen
+- A Pharmacotherapy drug handbook with index flags, a ribbon and a highlighter
+- Generic medicine cartons (paracetamol, cetirizine, ibuprofen), a mortar with powder and a pestle
+- A dosage calculator showing 0.375 mg/kg, an oral syringe with syrup, a dosing cup
+- Reading glasses, a sticky note about a warfarin + aspirin interaction call, an ID badge ("APOTEKER / PHARMACIST") on a lanyard, coffee, and a small succulent
+
+## Look
+White quartz counter, cool window light (exposure -1.55), the same 50mm f/4.5 camera, vignette and grain as v01.
+Thin clear plastics (blister domes, badge holder, glasses lenses) use a transparent+glossy "film" shader rather than refraction, which rendered them as dark chrome.
