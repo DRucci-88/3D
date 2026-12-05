@@ -85,3 +85,20 @@ Thin clear plastics (blister domes, badge holder, glasses lenses) use a transpar
 ## Look
 Late-afternoon warm sun (sun lamp, 2.5 degree angle) plus soft sky and a dim window fill, exposure -0.7. Same camera, lens distortion, vignette and grain as the others.
 I swapped work gloves for the feed sack: the modelled gloves looked like mannequin hands.
+
+## farmer-animal v02 (photoreal pass)
+After feedback that v01 was "not realistic enough".
+- Script: `blender/desk-setup-profession_farmer-animal_v02_blender.py`. It loads the v01 farmer script and replaces the parts that read as CG. v01 is untouched.
+- Render: `images/desk-setup-profession_farmer-animal_v02_topdown_2026-12-05.png` (3000x2000, 2048 samples)
+- Changes:
+  - Light: Blender's bundled `courtyard.exr` HDRI as the world, plus a low warm sun (1.2 degree angle) shining through a hidden leaf canopy, so dappled shade falls over the table.
+  - Table: every plank is a real displaced mesh (grain grooves, cracks, chipped rounded edges), with a silver-grey weathered tone, lichen, knots, and rusty nails with rust bleed.
+  - Feathers: built barb by barb from thousands of thin curves, with a fluffy afterfeather, gaps in the vane and a quill.
+  - Straw: about 700 flattened, bent, tapered strands in clumps, in five shades.
+  - Twine: a flat twisted ribbon in two strands, with a frayed tail.
+  - Feed: a heaped pan of about 2200 pellets, plus feed dust.
+  - Eggs: size variation, speckles, mottling and muck smudges.
+  - Egg flat: grey recycled-pulp material.
+  - Ledger: curved pages with a page block. The writing and rules are shrink-wrapped onto the paper, and there is a coffee ring.
+  - The sack lettering is wrapped onto the sack, so it no longer casts a ghost shadow.
+- A dog-eared page corner was tried and dropped, because the fold rendered as slivers.
