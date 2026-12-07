@@ -62,7 +62,7 @@ def encode():
     s = bpy.context.scene
     files = sorted(x for x in os.listdir(FRAMES) if x.endswith('.png'))
     se = s.sequence_editor_create()
-    strips = getattr(se, 'strips', None) or se.sequences
+    strips = se.strips if hasattr(se, 'strips') else se.sequences
     st = strips.new_image(name='frames', filepath=os.path.join(FRAMES, files[0]), channel=1, frame_start=1)
     for x in files[1:]:
         st.elements.append(x)
