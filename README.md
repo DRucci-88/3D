@@ -19,8 +19,7 @@ _shared/
 | Project | What it is |
 |---|---|
 | `kost/` | The real kost (boarding house) design |
-| `kandang/` | Chicken coop (layers + broiler) |
-| `kandang-babi/` | Modern pig barn, farrow-to-finish, 30 x 30 m plot |
+| `kandang/` | Livestock barns: chicken coop (layers + broiler) and modern pig barn (farrow-to-finish, 30 x 30 m plot) |
 | `desk-setup/` | Coffee-oriented programmer desk setup (v01, v02) |
 | `desk-setup-profession/` | Top-down flat-lay desks that reveal a profession: content creator, pharmacist, livestock farmer (Blender only) |
 | `flame-pot/` | Wavy plant pot for 3D printing |

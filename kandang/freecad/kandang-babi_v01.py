@@ -1,4 +1,4 @@
-# Builds kandang-babi/freecad/kandang-babi_v01.FCStd: a modern, clean farrow-to-finish pig barn
+# Builds kandang/freecad/kandang-babi_v01.FCStd: a modern, clean farrow-to-finish pig barn
 # (12 sows + 2 boars, ~264 fatteners/yr) on a 30 x 30 m plot.
 #
 # Concept
@@ -16,7 +16,7 @@
 #     the north-west corner, BRC fence all round.
 #
 # Run inside FreeCAD (GUI):
-#   g = {"AUTORUN": False}; exec(open(r"C:\le\3d\kandang-babi\freecad\kandang-babi_v01.py", encoding="utf-8-sig").read(), g)
+#   g = {"AUTORUN": False}; exec(open(r"C:\le\3d\kandang\freecad\kandang-babi_v01.py", encoding="utf-8-sig").read(), g)
 #   g["build_all"](); g["save"](); g["render"]()
 import math
 import os
@@ -32,7 +32,7 @@ except ImportError:
 V = App.Vector
 M = 1000.0
 DOC_NAME = "Kandang_Babi_v01"
-PROJ = r"C:\le\3d\kandang-babi"
+PROJ = r"C:\le\3d\kandang"
 SAVE_PATH = os.path.join(PROJ, "freecad", "kandang-babi_v01.FCStd")
 EXPORT_DIR = os.path.join(PROJ, "images")
 DATE = "2026-12-07"

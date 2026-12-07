@@ -3,15 +3,15 @@
 Tanggal: 2026-12-07
 
 ## Berkas
-- Model: `kandang-babi/freecad/kandang-babi_v01.FCStd` (dokumen FreeCAD `Kandang_Babi_v01`, 108 objek, 0 error)
+- Model: `kandang/freecad/kandang-babi_v01.FCStd` (dokumen FreeCAD `Kandang_Babi_v01`, 108 objek, 0 error)
 - Skrip:
   - `kandang-babi_v01_layout.py`: data tata letak bersama (meter; pen, zona tapak, Params, kapasitas)
-  - `kandang-babi_v01.py`: model 3D + render. `g = {"AUTORUN": False}; exec(open(r"C:\le\3d\kandang-babi\freecad\kandang-babi_v01.py", encoding="utf-8-sig").read(), g); g["build_all"](); g["save"](); g["render"]()`
+  - `kandang-babi_v01.py`: model 3D + render. `g = {"AUTORUN": False}; exec(open(r"C:\le\3d\kandang\freecad\kandang-babi_v01.py", encoding="utf-8-sig").read(), g); g["build_all"](); g["save"](); g["render"]()`
   - `kandang-babi_v01_plans.py`: denah tapak, denah kandang, potongan berdimensi (python user, matplotlib)
   - `kandang-babi_v01_report.py`: laporan singkat .docx; PDF lewat Word COM:
     `$w = New-Object -ComObject Word.Application; $d = $w.Documents.Open("<docx>"); $d.SaveAs([ref]"<pdf>", [ref]17); $d.Close(); $w.Quit()`
-- Gambar (`kandang-babi/images/kandang-babi_v01_*_2026-12-07.png`): denah-tapak, denah-kandang, potongan, eksterior, isometrik-tanpa-atap, isometrik-barat-laut, lorong-pakan, detail-beranak, detail-sapih-penggemukan, limbah-biogas, denah-atas, tampak-selatan, tampak-timur
-- Laporan: `kandang-babi/notes/kandang-babi_v01_laporan_2026-12-07.docx` + `.pdf`
+- Gambar (`kandang/images/kandang-babi_v01_*_2026-12-07.png`): denah-tapak, denah-kandang, potongan, eksterior, isometrik-tanpa-atap, isometrik-barat-laut, lorong-pakan, detail-beranak, detail-sapih-penggemukan, limbah-biogas, denah-atas, tampak-selatan, tampak-timur
+- Laporan: `kandang/notes/kandang-babi_v01_laporan_2026-12-07.docx` + `.pdf`
 
 ## Referensi (dari user)
 - gdm.id/kandang-ternak-babi: ukuran pen kasar (dewasa 3×2 m, induk/beranak 2,5×1,5 m, anak 1×1 m), ventilasi + cahaya, selokan tiap pen ke penampungan di luar, kotoran sejauh mungkin, bersihkan tiap 3 hari.

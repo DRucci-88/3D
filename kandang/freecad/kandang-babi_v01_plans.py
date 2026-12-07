@@ -1,6 +1,6 @@
 # 2D drawings for the pig barn v01: dimensioned site plan (denah tapak), barn plan (denah kandang)
 # and cross section (potongan). Run with the user's Python (matplotlib):
-#   python C:\le\3d\kandang-babi\freecad\kandang-babi_v01_plans.py
+#   python C:\le\3d\kandang\freecad\kandang-babi_v01_plans.py
 import math
 import os
 import matplotlib

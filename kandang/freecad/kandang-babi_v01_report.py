@@ -1,4 +1,4 @@
-"""Short report (Bahasa Indonesia) for the pig barn v01 as .docx in kandang-babi/notes/.
+"""Short report (Bahasa Indonesia) for the pig barn v01 as .docx in kandang/notes/.
 The PDF is made from it with MS Word (COM), see the PowerShell line at the bottom of notes/kandang-babi-v01.md.
 Needs python-docx and the images from kandang-babi_v01.py render() and kandang-babi_v01_plans.py.
 """
@@ -86,7 +86,7 @@ def image(name, width=16.5, caption=None):
 
 # ================================================================ content
 t = doc.add_heading("Kandang Babi Modern v01 — Lahan 30 × 30 m", level=0)
-para(f"Konsep desain, {DATE}. Model FreeCAD: kandang-babi/freecad/kandang-babi_v01.FCStd", italic=True, size=9)
+para(f"Konsep desain, {DATE}. Model FreeCAD: kandang/freecad/kandang-babi_v01.FCStd", italic=True, size=9)
 
 doc.add_heading("1. Ringkasan", level=1)
 para("Usaha babi siklus penuh (pembibitan sampai penggemukan) untuk 12 induk dan 2 pejantan dalam lahan 900 m². "
@@ -167,7 +167,7 @@ bullets([
     "Referensi: gdm.id (kandang ternak babi) dan kumparan (5 rekomendasi kandang babi) terbaca; dokumen DED Scribd hanya terbaca deskripsinya (berisi denah, potongan, detail kolom/pondasi, saluran), jadi ukuran rinci di desain ini memakai praktik umum.",
     "Belum dihitung: RAB, struktur atap/pondasi, kebutuhan listrik, ukuran digester terhadap volume kotoran (±14 induk + ±100 babi muda ≈ 0,6–0,8 m³ kotoran+air per hari).",
     "Periksa izin lingkungan dan jarak ke permukiman setempat sebelum membangun; lahan 30 × 30 m relatif kecil sehingga pengolahan limbah wajib berjalan baik.",
-    "Model, skrip dan gambar: kandang-babi/freecad/ (layout, model, plans, report) dan kandang-babi/images/.",
+    "Model, skrip dan gambar: kandang/freecad/ (layout, model, plans, report) dan kandang/images/.",
 ])
 
 os.makedirs(os.path.dirname(OUT_DOCX), exist_ok=True)
