@@ -68,4 +68,4 @@ All text lives in `web/content.js`, copied from the Astro components (Home, Abou
 
 ## Deploy
 
-Not deployed yet. The `web/` folder is static and can go to GitHub Pages or any static host as-is (about 7 MB).
+The contents of `web/` are published from a separate repo, https://github.com/DRucci-88/portofolio-coffee-lab. Every push to its `main` deploys to https://drucci-88.github.io/portofolio-coffee-lab/ through GitHub Actions. After changing anything in `web/`, copy it into that repo and push.
