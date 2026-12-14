@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kandang Babi v01 - Penampil 3D</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="loader">
+  <div class="ld-card">
+    <div class="ld-logo">&#128022;</div>
+    <h1>Kandang Babi v01</h1>
+    <p>Farrow-to-finish &middot; lahan 30 &times; 30 m</p>
+    <div class="ld-bar"><i id="ldBar"></i></div>
+    <div id="ldText">Memuat pustaka 3D&hellip;</div>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<header id="brand">
+  <b>Kandang Babi v01</b><span>Penampil 3D interaktif &middot; Interactive 3D viewer</span>
+</header>
+
+<button id="panelToggle" aria-label="Menu">&#9776;</button>
+<aside id="panel">
+  <section>
+    <h3>Kamera <small>Camera</small></h3>
+    <div class="btns" id="presets">
+      <button data-p="overview">Ikhtisar <small>1</small></button>
+      <button data-p="walk">Jalan lorong pakan <small>2</small></button>
+      <button data-p="farrow">Kandang beranak <small>3</small></button>
+      <button data-p="biogas">Area biogas <small>4</small></button>
+      <button data-p="cutaway">Potongan atas <small>5</small></button>
+    </div>
+  </section>
+  <section>
+    <h3>Lapisan <small>Layers</small></h3>
+    <label><input type="checkbox" id="tRoof" checked> Atap <small>Roof</small></label>
+    <label><input type="checkbox" id="tWalls" checked> Dinding / tirai <small>Walls</small></label>
+    <label><input type="checkbox" id="tSite" checked> Fasilitas tapak <small>Site</small></label>
+    <label><input type="checkbox" id="tXray"> Mode X-ray</label>
+  </section>
+  <section>
+    <h3>Animasi <small>Animation</small></h3>
+    <label><input type="checkbox" id="tPigs" checked> Babi bergerak <small>Pigs</small></label>
+    <label><input type="checkbox" id="tFans" checked> Kipas berputar <small>Fans</small></label>
+    <label><input type="checkbox" id="tAir"> Aliran udara <small>Airflow</small></label>
+    <label><input type="checkbox" id="tWaste"> Aliran limbah &rarr; biogas <small>Waste</small></label>
+  </section>
+  <section>
+    <h3>Alat <small>Tools</small></h3>
+    <label><input type="checkbox" id="tDims"> Dimensi <small>Dimensions</small></label>
+    <label><input type="checkbox" id="tCodes"> Kode pen <small>Pen codes</small></label>
+    <label><input type="checkbox" id="tMeasure"> Ukur jarak <small>Measure</small></label>
+    <button id="btnClearMeasure" class="small">Hapus ukuran</button>
+  </section>
+  <section class="legend">
+    <h3>Zona <small>klik untuk info</small></h3>
+    <div><i style="background:#c0884c"></i>Pejantan <i style="background:#6fb3ff"></i>Bunting <i style="background:#ff7aa8"></i>Beranak</div>
+    <div><i style="background:#7be08a"></i>Penggemukan <i style="background:#ffd24d"></i>Sapih <i style="background:#c9a36a"></i>Limbah</div>
+  </section>
+</aside>
+
+<div id="info" class="hidden">
+  <button id="infoClose" aria-label="Tutup">&times;</button>
+  <div id="infoBody"></div>
+</div>
+
+<div id="tip" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+
+<footer id="timebar">
+  <button id="btnPlay" title="Putar hari">&#9654;</button>
+  <span id="sunIcon">&#9728;</span>
+  <input type="range" id="tod" min="0" max="24" step="0.05" value="16">
+  <span id="clock">16:00</span>
+  <span id="moonIcon">&#9790;</span>
+  <span id="fps"></span>
+</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -33,3 +33,9 @@ Tanggal: 2026-12-07
 - Belum dihitung: RAB, struktur atap/pondasi, listrik, volume digester vs. produksi kotoran.
 - Babi di model hanya ilustrasi, bukan jumlah sebenarnya.
 - Pintu barat dipakai bersama untuk orang dan babi keluar (lahan kecil); pertimbangkan pintu samping khusus orang di v02.
+
+## Penampil web 3D (2026-12-14)
+- Folder `kandang/web/` (three.js, tanpa build): `npx http-server C:\le\3d\kandang\web -p 8091 -c-1` lalu buka http://localhost:8091/. Detail di `web/README.md`.
+- Model GLB (Draco, ~1,7 MB) diekspor dari `blender/kandang-babi_v01.blend` lewat `web/tools/export_glb.py` (headless). Fitur: fly-in + preset kamera, toggle atap/dinding/tapak/X-ray, zona pen & fasilitas bisa diklik, babi & kipas bergerak, aliran udara, aliran limbah ke biogas, slider siang-malam, dimensi + alat ukur.
+- Gambar: `images/kandang-babi_v01_web-viewer*_2026-12-14.png`.
+
