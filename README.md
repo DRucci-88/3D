@@ -9,6 +9,7 @@ One folder per project. Each project keeps its models, scripts, images and notes
   images/    PNG/JPG renders and drawings
   videos/    MP4 animations, only when the project has them
   notes/     the project's notes (topic.md) and reports (.docx, .pdf)
+  web/       three.js site, only when the project has one (static files, run with npx http-server)
   .gitignore ignores images/ and videos/ (renders are regenerated, not versioned)
 _shared/
   guides/    setup guides and reference PDFs
@@ -23,6 +24,7 @@ _shared/
 | `desk-setup/` | Coffee-oriented programmer desk setup (v01, v02) |
 | `desk-setup-profession/` | Top-down flat-lay desks that reveal a profession: content creator, pharmacist, livestock farmer (Blender only) |
 | `flame-pot/` | Wavy plant pot for 3D printing |
+| `portfolio-room/` | Interactive 3D portfolio: stylized coffee room (Blender, baked day/night lighting) + three.js site in `web/` |
 | `exercises/` | Practice models (`test-part_v01`, `kost-room-test_v01`) |
 
 ## Naming rules

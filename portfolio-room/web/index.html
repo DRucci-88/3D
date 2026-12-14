@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rucci's Coffee Lab · Norbertus Dewa Rucci</title>
+  <meta name="description" content="Interactive 3D portfolio room of Norbertus Dewa Rucci, backend engineer." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body class="day">
+  <div id="loader">
+    <div class="cup"><div class="fill" id="fill"></div><div class="handle"></div></div>
+    <p>Brewing the room… <span id="pct">0%</span></p>
+  </div>
+
+  <canvas id="scene"></canvas>
+  <div id="hotspots"></div>
+
+  <header class="topbar">
+    <button class="brand" data-go="home"><span>☕</span> Rucci's Coffee Lab</button>
+    <nav id="nav"></nav>
+    <button id="dayNight" class="round" title="Toggle day / night" aria-label="Toggle day and night">🌙</button>
+  </header>
+
+  <p id="hint">Drag to look around · scroll to zoom · click the glowing things</p>
+
+  <aside id="panel" aria-hidden="true">
+    <button id="close" class="round" aria-label="Close">✕</button>
+    <p class="eyebrow" id="pEyebrow"></p>
+    <h2 id="pTitle"></h2>
+    <div id="pBody"></div>
+    <div class="pnav"><button id="prev">← prev</button><button id="next">next →</button></div>
+  </aside>
+
+  <noscript>This portfolio needs JavaScript. The classic version is at https://drucci-88.github.io/portofolio/</noscript>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
