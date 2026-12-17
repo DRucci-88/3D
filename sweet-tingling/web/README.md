@@ -29,24 +29,30 @@ npx -y http-server C:\le\3d\sweet-tingling\web -p 8092 -c-1
 python C:\le\3d\sweet-tingling\web\tools\build_photos.py
 ```
 
-## Deploy to GitHub Pages (private photos and words)
+## Deploy to GitHub Pages
 
-GitHub Pages on a free plan is always public, and so is its repo. So the deploy copy carries no plain photos and no plain text: `tools/vault.mjs` encrypts every photo plus `content.js` and `photos.js` with AES-256-GCM. The key is derived from a secret word with PBKDF2-SHA256 (310k iterations). The browser decrypts after she types the word once ("remember me" keeps it on her device).
+The site lives in its own **public** repo, https://github.com/DRucci-88/sweet-tingling, cloned at `C:\le\sweet-tingling`. Its `.github/workflows/pages.yml` publishes on every push to `main` (Pages source = GitHub Actions), at https://drucci-88.github.io/sweet-tingling/.
 
-The 3D repo deploys it with GitHub Actions (`.github/workflows/sweet-tingling-pages.yml`, Pages source = GitHub Actions). The live address is https://drucci-88.github.io/3D/.
+It is published **unencrypted, by choice** (decided 2026-12-17): anyone with the link can see the photos and read the words. The page has `noindex`, so search engines skip it.
 
-1. Seal the site with a secret word you choose. A short phrase only you two know is best:
+To update after changing words, photos or code, copy the site files into the clone, then commit and push there:
 
 ```powershell
-cd C:\le\3d\sweet-tingling\web; node tools/vault.mjs "your secret phrase"
+robocopy C:\le\3d\sweet-tingling\web C:\le\sweet-tingling index.html style.css main.js content.js photos.js
 ```
 
-2. Commit `sweet-tingling/web/vault/`. It's the encrypted copy and the only private material the site ships; plain photos and words stay git-ignored. Push to `main`.
-3. The workflow copies `index.html`, `style.css`, `main.js`, `assets/` and `vault/` into the site and deploys. It refuses to deploy if the vault is missing or if any plain private file shows up.
-4. After changing words or photos, repeat steps 1 and 2. Each rebuild re-encrypts everything (about 16 MB of new history), so batch your edits.
+```powershell
+robocopy C:\le\3d\sweet-tingling\web\assets C:\le\sweet-tingling\assets /MIR
+```
 
-On `localhost` the site keeps using the plain files even when `vault/` exists. Open http://localhost:8092/?vault to test the lock screen with your phrase.
+```powershell
+robocopy C:\le\3d\sweet-tingling\web\photos C:\le\sweet-tingling\photos /MIR
+```
 
-Alternative (separate deploy repo): `node tools/vault.mjs "your secret phrase" --out C:\le\some-deploy-repo` writes a complete ready-to-push site there instead.
+The workflow publishes only the site files (`index.html`, `style.css`, `main.js`, `content.js`, `photos.js`, `assets/`, `photos/`, or `vault/` if present). `tools/` and the README stay off the website.
 
-Notes: the 3D room, the bake textures and the code stay readable (they hold nothing personal except the nickname on the neon sign). The page has `noindex` so search engines skip it. A weak word can be brute-forced offline, so pick something longer than a name or a date.
+### Making it private later
+
+`tools/vault.mjs` still works: `node tools/vault.mjs "your secret phrase" --out C:\le\sweet-tingling` replaces the plain files with an AES-256-GCM vault and a lock screen (PBKDF2-SHA256, 310k iterations). The old plain files stay in the repo's history, though, so delete and recreate the repo on GitHub first (then set Pages back to GitHub Actions).
+
+To try the lock screen locally: `node tools/vault.mjs "test phrase"`, open http://localhost:8092/?vault, then `node tools/vault.mjs --clean`.

@@ -47,6 +47,6 @@ Open http://localhost:8092 (needs internet for the three.js, Draco and font CDNs
 
 That run takes about 5 minutes on the RTX 3050 (OptiX): roughly 2.5 minutes per 4K bake. `build preview` / `build previewnight` / `build previewseat` (view from the armchair) render quick check stills to `images/`. Objects follow a naming contract that `web/main.js` relies on (`Click_*`, `Anim_*`, `Pic_*`, `Mirror_*`, `Sheer_*`, `Glass_*`, `Sky`, `Bulb_*`, `Seat_Eye` / `Seat_Look`); see the script header.
 
-## Privacy and deploy
+## Deploy
 
-The photos, the words and the photo list are git-ignored here because github.com/DRucci-88/3D is public. To put the site on GitHub Pages, seal them with a secret word and push the generated folder to its own repo (steps in `web/README.md`). Visitors see a lock screen; only the right word opens the photos and text.
+Published from the public repo https://github.com/DRucci-88/sweet-tingling (clone: `C:\le\sweet-tingling`) to https://drucci-88.github.io/sweet-tingling/ by its Pages workflow. It's unencrypted by choice. In this 3D repo the photos, `content.js` and `photos.js` stay git-ignored so they aren't duplicated. Update steps, and how to seal it later, are in `web/README.md`.

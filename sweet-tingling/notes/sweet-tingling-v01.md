@@ -54,4 +54,4 @@ A gift site: an interactive 3D bedroom for "Sweet Tingling" (the user's girlfrie
 
 - Bake exposures look right in the browser (expday 0.95, expnight 1.35). Night floor is a touch bright but cozy.
 - Possible v02: animated curtain tie-backs, an anniversary counter, more poems, a "wardrobe" that changes the rack garments by season.
-- Not deployed. The user chooses the secret word and a deploy repo (steps in `web/README.md`).
+- Deployed 2026-12-17 from the public repo DRucci-88/sweet-tingling (clone `C:\le\sweet-tingling`, Pages via its Actions workflow) to https://drucci-88.github.io/sweet-tingling/. **Unencrypted by the user's choice**: the vault and lock screen stay available (`tools/vault.mjs --out`) but aren't used.

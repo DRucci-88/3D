@@ -2,11 +2,12 @@
 // every photo in web/photos/ plus content.js (letter, poems, reasons) and photos.js (captions, dates).
 // The visitor types the secret word once; main.js decrypts everything in the browser.
 //
-//   node tools/vault.mjs "secret word"     (run from web/) -> writes web/vault/ in place. Commit web/vault/ and push:
-//       .github/workflows/sweet-tingling-pages.yml publishes index.html, style.css, main.js, assets/ and vault/.
-//       Locally the site keeps using the plain files; open http://localhost:8092/?vault to test the lock screen.
-//   node tools/vault.mjs "secret word" --out C:\path\to\deploy-repo
-//       -> alternative: a ready-to-push site in a separate repo (no plain photos, no content.js / photos.js, no tools/)
+//   node tools/vault.mjs "secret word" --out C:\le\sweet-tingling   (run from web/)
+//       -> deploy: writes the sealed site into the clone of DRucci-88/sweet-tingling (index.html, style.css,
+//          main.js, assets/, vault/) and removes any plain photos/, content.js, photos.js, tools/ there.
+//          Other files (.git, .github, README) are kept. Then commit + push that repo.
+//   node tools/vault.mjs "secret word"     -> writes web/vault/ in place, to test the lock screen locally
+//                                            (open http://localhost:8092/?vault; plain files are used otherwise)
 //   node tools/vault.mjs --clean           -> deletes web/vault/
 //
 // Format: each .bin = 12-byte IV + AES-256-GCM ciphertext (tag appended, same as WebCrypto).
@@ -80,6 +81,5 @@ if (outDir) {
   for (const f of ["content.js", "photos.js", "photos", "tools"]) await rm(join(outDir, f), { recursive: true, force: true });
   console.log(`deploy folder ready: ${outDir}  (push it; GitHub Pages serves it as is)`);
 } else {
-  console.log("Next: commit sweet-tingling/web/vault/ and push to main; the Pages workflow deploys it.");
-  console.log("Test the lock screen locally at http://localhost:8092/?vault");
+  console.log("Local test vault: open http://localhost:8092/?vault. Remove it with: node tools/vault.mjs --clean");
 }
