@@ -26,7 +26,7 @@ Context for Claude Code sessions in this folder. Folder layout and naming rules 
 - Lowercase, hyphens, no spaces. Models `<subject>_v<NN>.FCStd`; bump the version only at real milestones. Scripts named after the model they build. Markdown notes are `topic.md` with no number prefix. Images and reports: `<model>_<view>_<YYYY-MM-DD>.png`.
 - No exports folder: regenerate 3MF / STEP / IFC from the `.FCStd` when needed.
 - Scripts saved from PowerShell get a BOM: exec them with `encoding="utf-8-sig"`.
-- Don't move or delete existing files without asking. `SweetTingling\` is a personal photo folder, git-ignored, not a 3D project: leave it alone.
+- Don't move or delete existing files without asking. `SweetTingling\` is a personal photo archive (reorganized on request 2026-12-17 into `YYYY/YYYY-MM/`, with `manifest.csv`), git-ignored, not a 3D project. It's the photo source for `sweet-tingling/`; never publish it.
 - Git: repo is github.com/DRucci-88/3D (public). The user pushes it themselves. Ask before deploying anything.
 
 ## Token budget
@@ -43,6 +43,7 @@ Claude tokens are shared with the user's team and the weekly limit resets at 12:
 | `desk-setup-profession/` | Top-down flat-lay desks that reveal a profession (Blender only). | Content creator v01, pharmacist v01, livestock farmer v01 + v02 photoreal done (Dec 2026). |
 | `flame-pot/` | Wavy plant pot for 3D printing. | v01 done 2026-11-15. Open: slicer check on thin flame tips, no saucer yet. |
 | `portfolio-room/` | "Rucci's Coffee Lab": interactive 3D portfolio room (Blender bake + three.js `web/`). | v01 done 2026-12-14. Deployed from the separate repo DRucci-88/portofolio-coffee-lab to https://drucci-88.github.io/portofolio-coffee-lab/ (update = copy `web/` there and push). Main portfolio: https://drucci-88.github.io/portofolio/, source `C:\le\astro\portofolio` (read only). |
+| `sweet-tingling/` | Personal gift site: interactive 3D blush-pink bedroom with her photos, poems, letter, photobooth (Blender bake + three.js `web/`). | v01 done 2026-12-17 (incl. Tea for Two: first-person seat in a shell armchair, teapot pour), tested locally (port 8092). Photos, `content.js`, `photos.js` are git-ignored; deploy = `web/tools/vault.mjs "<secret>" --out <separate repo>` (AES-sealed), not deployed yet. See its README and notes. |
 | `exercises/` | Practice models. See `exercises/CLAUDE.md`. | `test-part_v01` done; `kost-room-test_v01` has open issues. |
 
 ## Known gotchas

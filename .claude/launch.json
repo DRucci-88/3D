@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sweet-tingling",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "http-server", "sweet-tingling/web", "-p", "8092", "-c-1", "-a", "127.0.0.1"],
+      "port": 8092
+    }
+  ]
+}

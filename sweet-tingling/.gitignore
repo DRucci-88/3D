@@ -1,0 +1,14 @@
+images/
+videos/
+*.blend1
+
+# Her photos and anything personal stay off the public 3D repo.
+# The deployed site only carries them sealed in vault/ (see web/README.md).
+web/photos/
+web/vault/
+web/content.js
+web/photos.js
+web/tools/photo_picks.json
+
+# Claude session logs mention her and the photo archive
+notes/claude-session-*.md
