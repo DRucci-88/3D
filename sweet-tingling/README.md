@@ -1,8 +1,10 @@
 # sweet-tingling
 
-**Sweet Tingling's Room**: an interactive 3D bedroom made as a gift. "Sweet Tingling" is a nickname, short for *"Sweet Tingling Around My Heart, No Wonder What Would Become"*.
+**Sweet Tingling Bedroom**: an interactive 3D bedroom made as a gift. "Sweet Tingling" is a nickname, short for *"Sweet Tingling Around My Heart, No Wonder What Would Become"*.
 
 It's a dreamy blush-pink diorama (ethereal and natural: sheer curtains, a painted garden window, blossoms, fairy lights) full of her photos, poems and little notes. It's built the same way as `portfolio-room/` (Rucci's Coffee Lab): the room is modeled and light-baked in Blender, then shown with three.js and no build step.
+
+Live: https://drucci-88.github.io/sweet-tingling/ (public, see Deploy below).
 
 | Spot in the room | Section | What happens |
 |---|---|---|
@@ -26,7 +28,7 @@ sweet-tingling/
   blender/   sweet-tingling_v01_blender.py (builds the whole room), sweet-tingling_v01.blend
   images/    Blender previews + site screenshots (git-ignored)
   notes/     sweet-tingling-v01.md (design notes, decisions, gotchas)
-  web/       the site (see web/README.md)
+  web/       the site, and also its own git clone of DRucci-88/sweet-tingling (see web/README.md)
 ```
 
 The photo archive it draws from is `C:\le\3d\SweetTingling\` (reorganized into `YYYY/YYYY-MM/`, with `manifest.csv` and `README.md`). It's git-ignored and never published.
@@ -49,4 +51,4 @@ That run takes about 5 minutes on the RTX 3050 (OptiX): roughly 2.5 minutes per 
 
 ## Deploy
 
-Published from the public repo https://github.com/DRucci-88/sweet-tingling (clone: `C:\le\sweet-tingling`) to https://drucci-88.github.io/sweet-tingling/ by its Pages workflow. It's unencrypted by choice. In this 3D repo the photos, `content.js` and `photos.js` stay git-ignored so they aren't duplicated. Update steps, and how to seal it later, are in `web/README.md`.
+Published from the public repo https://github.com/DRucci-88/sweet-tingling to https://drucci-88.github.io/sweet-tingling/ by its Pages workflow. `web/` itself is the clone of that repo (its own `.git`): update = commit and push from `web/`. It's unencrypted by choice. In this 3D repo the photos, `content.js` and `photos.js` stay git-ignored so they aren't duplicated. Update steps, and how to seal it later, are in `web/README.md`.

@@ -25,7 +25,7 @@ _shared/
 | `desk-setup-profession/` | Top-down flat-lay desks that reveal a profession: content creator, pharmacist, livestock farmer (Blender only) |
 | `flame-pot/` | Wavy plant pot for 3D printing |
 | `portfolio-room/` | Interactive 3D portfolio: stylized coffee room (Blender, baked day/night lighting) + three.js site in `web/` |
-| `sweet-tingling/` | Personal gift: interactive 3D pink bedroom of photos and poems (Blender bake + three.js `web/`, photos sealed for hosting) |
+| `sweet-tingling/` | Personal gift: interactive 3D pink bedroom of photos and poems (Blender bake + three.js `web/`), live at https://drucci-88.github.io/sweet-tingling/ |
 | `exercises/` | Practice models (`test-part_v01`, `kost-room-test_v01`) |
 
 ## Naming rules

@@ -1,0 +1,45 @@
+# Publishes Sweet Tingling's Room to GitHub Pages on every push to main.
+# Pages source must be "GitHub Actions" (Settings > Pages > Build and deployment).
+# This repo is cloned at C:\le\3d\sweet-tingling\web (the site source in the 3D workspace).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the site files (tools/ and README stay out)
+        run: |
+          set -euo pipefail
+          mkdir _site
+          # plain site: content.js, photos.js, photos/ ; sealed site (tools/vault.mjs --out): vault/
+          for f in index.html style.css main.js content.js photos.js assets photos vault; do
+            if [ -e "$f" ]; then cp -r "$f" _site/; fi
+          done
+          test -f _site/index.html && test -f _site/main.js && test -d _site/assets
+          du -sh _site/* | sort -h
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

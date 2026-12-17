@@ -2,10 +2,11 @@
 // every photo in web/photos/ plus content.js (letter, poems, reasons) and photos.js (captions, dates).
 // The visitor types the secret word once; main.js decrypts everything in the browser.
 //
-//   node tools/vault.mjs "secret word" --out C:\le\sweet-tingling   (run from web/)
-//       -> deploy: writes the sealed site into the clone of DRucci-88/sweet-tingling (index.html, style.css,
-//          main.js, assets/, vault/) and removes any plain photos/, content.js, photos.js, tools/ there.
-//          Other files (.git, .github, README) are kept. Then commit + push that repo.
+//   node tools/vault.mjs "secret word" --out C:\le\some-deploy-folder   (run from web/; must be outside web/)
+//       -> writes a sealed site there (index.html, style.css, main.js, assets/, vault/) and removes any
+//          plain photos/, content.js, photos.js, tools/ there. Other files (.git, .github, README) are kept.
+//          The live site is currently published unencrypted from web/ itself (its own clone of
+//          DRucci-88/sweet-tingling); see web/README.md before switching.
 //   node tools/vault.mjs "secret word"     -> writes web/vault/ in place, to test the lock screen locally
 //                                            (open http://localhost:8092/?vault; plain files are used otherwise)
 //   node tools/vault.mjs --clean           -> deletes web/vault/

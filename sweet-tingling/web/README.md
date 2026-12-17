@@ -1,4 +1,4 @@
-# Sweet Tingling's Room: site
+# Sweet Tingling Bedroom: site
 
 three.js r170 from the jsDelivr CDN, no build step. Open `index.html` through a local server (not `file://`).
 
@@ -18,7 +18,7 @@ npx -y http-server C:\le\3d\sweet-tingling\web -p 8092 -c-1
 | `assets/` | `room.glb` (Draco), `bake-day.jpg` / `bake-night.jpg` (4K), `-2k` copies for phones |
 | `tools/photo_picks.json` | Which archive photos go where, with captions |
 | `tools/build_photos.py` | Regenerates `photos/` + `photos.js` from the archive |
-| `tools/vault.mjs` | Seals photos + words for public hosting |
+| `tools/vault.mjs` | Optional: seals photos + words behind a lock screen (not used; the live site is public) |
 
 ## Change the words or photos
 
@@ -31,28 +31,22 @@ python C:\le\3d\sweet-tingling\web\tools\build_photos.py
 
 ## Deploy to GitHub Pages
 
-The site lives in its own **public** repo, https://github.com/DRucci-88/sweet-tingling, cloned at `C:\le\sweet-tingling`. Its `.github/workflows/pages.yml` publishes on every push to `main` (Pages source = GitHub Actions), at https://drucci-88.github.io/sweet-tingling/.
+This `web/` folder is itself a clone of the **public** repo https://github.com/DRucci-88/sweet-tingling (its own `.git`, separate from the 3D repo). Its `.github/workflows/pages.yml` publishes on every push to `main` (Pages source = GitHub Actions), at https://drucci-88.github.io/sweet-tingling/.
 
 It is published **unencrypted, by choice** (decided 2026-12-17): anyone with the link can see the photos and read the words. The page has `noindex`, so search engines skip it.
 
-To update after changing words, photos or code, copy the site files into the clone, then commit and push there:
+To update after changing words, photos or code, commit and push from this folder:
 
 ```powershell
-robocopy C:\le\3d\sweet-tingling\web C:\le\sweet-tingling index.html style.css main.js content.js photos.js
+cd C:\le\3d\sweet-tingling\web; git add -A; git commit -m "update"; git push
 ```
 
-```powershell
-robocopy C:\le\3d\sweet-tingling\web\assets C:\le\sweet-tingling\assets /MIR
-```
+The workflow publishes only the site files (`index.html`, `style.css`, `main.js`, `content.js`, `photos.js`, `assets/`, `photos/`, or `vault/` if present). `tools/` and this README stay off the website, but they are visible in the repo.
 
-```powershell
-robocopy C:\le\3d\sweet-tingling\web\photos C:\le\sweet-tingling\photos /MIR
-```
-
-The workflow publishes only the site files (`index.html`, `style.css`, `main.js`, `content.js`, `photos.js`, `assets/`, `photos/`, or `vault/` if present). `tools/` and the README stay off the website.
+The 3D repo also tracks this folder's code, bakes and docs (not the photos, `content.js` or `photos.js`). Because of the nested `.git`, new files added here don't show in the 3D repo's `git status`.
 
 ### Making it private later
 
-`tools/vault.mjs` still works: `node tools/vault.mjs "your secret phrase" --out C:\le\sweet-tingling` replaces the plain files with an AES-256-GCM vault and a lock screen (PBKDF2-SHA256, 310k iterations). The old plain files stay in the repo's history, though, so delete and recreate the repo on GitHub first (then set Pages back to GitHub Actions).
+`tools/vault.mjs` still works, but only into a folder outside `web/` (it refuses `web/` itself): `node tools/vault.mjs "your secret phrase" --out C:\le\some-deploy-folder` writes a sealed site (AES-256-GCM vault and lock screen, PBKDF2-SHA256 310k iterations) with no plain photos or words. The old plain files stay in this repo's history, so you'd delete and recreate the GitHub repo, push the sealed folder to it, and set Pages back to GitHub Actions.
 
 To try the lock screen locally: `node tools/vault.mjs "test phrase"`, open http://localhost:8092/?vault, then `node tools/vault.mjs --clean`.
