@@ -2,11 +2,12 @@
 // every photo in web/photos/ plus content.js (letter, poems, reasons) and photos.js (captions, dates).
 // The visitor types the secret word once; main.js decrypts everything in the browser.
 //
-//   node tools/vault.mjs "secret word" --out C:\path\to\deploy-repo   (run from web/)
-//       -> writes a ready-to-push site there: index.html, style.css, main.js, assets/, vault/
-//          (no plain photos, no content.js / photos.js, no tools/). Other files there (.git, README) are kept.
-//   node tools/vault.mjs "secret word"     -> writes web/vault/ in place, to test the lock screen locally
-//   node tools/vault.mjs --clean           -> deletes web/vault/ (local site goes back to plain files)
+//   node tools/vault.mjs "secret word"     (run from web/) -> writes web/vault/ in place. Commit web/vault/ and push:
+//       .github/workflows/sweet-tingling-pages.yml publishes index.html, style.css, main.js, assets/ and vault/.
+//       Locally the site keeps using the plain files; open http://localhost:8092/?vault to test the lock screen.
+//   node tools/vault.mjs "secret word" --out C:\path\to\deploy-repo
+//       -> alternative: a ready-to-push site in a separate repo (no plain photos, no content.js / photos.js, no tools/)
+//   node tools/vault.mjs --clean           -> deletes web/vault/
 //
 // Format: each .bin = 12-byte IV + AES-256-GCM ciphertext (tag appended, same as WebCrypto).
 // Key = PBKDF2-SHA256(secret, random salt, ITER). meta.check = the sealed text "sweet tingling",
@@ -79,5 +80,6 @@ if (outDir) {
   for (const f of ["content.js", "photos.js", "photos", "tools"]) await rm(join(outDir, f), { recursive: true, force: true });
   console.log(`deploy folder ready: ${outDir}  (push it; GitHub Pages serves it as is)`);
 } else {
-  console.log("Local test vault. Remove it with: node tools/vault.mjs --clean");
+  console.log("Next: commit sweet-tingling/web/vault/ and push to main; the Pages workflow deploys it.");
+  console.log("Test the lock screen locally at http://localhost:8092/?vault");
 }

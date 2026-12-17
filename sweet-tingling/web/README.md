@@ -33,16 +33,20 @@ python C:\le\3d\sweet-tingling\web\tools\build_photos.py
 
 GitHub Pages on a free plan is always public, and so is its repo. So the deploy copy carries no plain photos and no plain text: `tools/vault.mjs` encrypts every photo plus `content.js` and `photos.js` with AES-256-GCM. The key is derived from a secret word with PBKDF2-SHA256 (310k iterations). The browser decrypts after she types the word once ("remember me" keeps it on her device).
 
-1. Create an empty repo, e.g. `sweet-tingling-room`, clone it somewhere outside `C:\le\3d` (for example `C:\le\sweet-tingling-room`).
-2. Build the sealed site into it (choose the secret word yourself; a short phrase only you two know is best):
+The 3D repo deploys it with GitHub Actions (`.github/workflows/sweet-tingling-pages.yml`, Pages source = GitHub Actions). The live address is https://drucci-88.github.io/3D/.
+
+1. Seal the site with a secret word you choose. A short phrase only you two know is best:
 
 ```powershell
-cd C:\le\3d\sweet-tingling\web; node tools/vault.mjs "your secret phrase" --out C:\le\sweet-tingling-room
+cd C:\le\3d\sweet-tingling\web; node tools/vault.mjs "your secret phrase"
 ```
 
-3. Commit and push that repo, then enable Pages (Settings, Pages, deploy from branch `main`, root).
-4. After changing words or photos, run step 2 again and push.
+2. Commit `sweet-tingling/web/vault/`. It's the encrypted copy and the only private material the site ships; plain photos and words stay git-ignored. Push to `main`.
+3. The workflow copies `index.html`, `style.css`, `main.js`, `assets/` and `vault/` into the site and deploys. It refuses to deploy if the vault is missing or if any plain private file shows up.
+4. After changing words or photos, repeat steps 1 and 2. Each rebuild re-encrypts everything (about 16 MB of new history), so batch your edits.
 
-To test the lock screen locally, run `node tools/vault.mjs "test phrase"` (writes `web/vault/`) and remove it afterwards with `node tools/vault.mjs --clean`.
+On `localhost` the site keeps using the plain files even when `vault/` exists. Open http://localhost:8092/?vault to test the lock screen with your phrase.
+
+Alternative (separate deploy repo): `node tools/vault.mjs "your secret phrase" --out C:\le\some-deploy-repo` writes a complete ready-to-push site there instead.
 
 Notes: the 3D room, the bake textures and the code stay readable (they hold nothing personal except the nickname on the neon sign). The page has `noindex` so search engines skip it. A weak word can be brute-forced offline, so pick something longer than a name or a date.

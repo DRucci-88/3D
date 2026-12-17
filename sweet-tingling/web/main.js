@@ -18,7 +18,9 @@ function toast(msg, ms = 2600) {
 }
 
 // ================================================================ photos: plain files, or the encrypted vault (deploy)
-const VAULT = await fetch("./vault/meta.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+// On your own machine the plain files are used even when a vault exists (add ?vault to test the lock screen).
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !new URLSearchParams(location.search).has("vault");
+const VAULT = LOCAL ? null : await fetch("./vault/meta.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 let KEY = null;
 const SUFFIX = { full: "", m: "_m", t: "_t" };
 const urlCache = new Map();

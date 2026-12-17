@@ -1,0 +1,62 @@
+# Publishes Sweet Tingling's Room (sweet-tingling/web) to GitHub Pages when it changes on main.
+# Pages source must be "GitHub Actions" (Settings > Pages > Build and deployment).
+#
+# Her photos and the words are not in this repo. The site ships only the sealed copy in
+# sweet-tingling/web/vault/, made locally with:  node tools/vault.mjs "secret phrase"  (run in sweet-tingling/web)
+name: Deploy Sweet Tingling's Room
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sweet-tingling/web/**"
+      - ".github/workflows/sweet-tingling-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the sealed site (shell + room + vault only)
+        run: |
+          set -euo pipefail
+          W=sweet-tingling/web
+          if [ ! -f "$W/vault/meta.json" ]; then
+            echo "::error::No vault. In sweet-tingling/web run: node tools/vault.mjs \"secret phrase\", then commit web/vault/ and push."
+            exit 1
+          fi
+          if ! grep -q '"modules"' "$W/vault/meta.json"; then
+            echo "::error::This vault does not seal the words (content.js). Rebuild it with the current tools/vault.mjs."
+            exit 1
+          fi
+          mkdir _site
+          cp "$W/index.html" "$W/style.css" "$W/main.js" _site/
+          cp -r "$W/assets" "$W/vault" _site/
+          touch _site/.nojekyll
+          # never publish anything readable that is private
+          if [ -e _site/content.js ] || [ -e _site/photos.js ] || [ -e _site/photos ] || find _site -iname '*.jpg' -path '*vault*' | grep -q .; then
+            echo "::error::Plain private files found in the site. Refusing to deploy."
+            exit 1
+          fi
+          echo "Site contents:"; du -sh _site/* | sort -h
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

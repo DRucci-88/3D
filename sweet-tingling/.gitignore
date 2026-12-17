@@ -3,9 +3,9 @@ videos/
 *.blend1
 
 # Her photos and anything personal stay off the public 3D repo.
-# The deployed site only carries them sealed in vault/ (see web/README.md).
+# web/vault/ IS committed on purpose: it is the AES-sealed copy the Pages workflow publishes
+# (the same encrypted bytes the live site serves anyway). See web/README.md.
 web/photos/
-web/vault/
 web/content.js
 web/photos.js
 web/tools/photo_picks.json
