@@ -51,4 +51,4 @@ That run takes about 5 minutes on the RTX 3050 (OptiX): roughly 2.5 minutes per 
 
 ## Deploy
 
-Published from the public repo https://github.com/DRucci-88/sweet-tingling to https://drucci-88.github.io/sweet-tingling/ by its Pages workflow. `web/` itself is the clone of that repo (its own `.git`): update = commit and push from `web/`. It's unencrypted by choice. In this 3D repo the photos, `content.js` and `photos.js` stay git-ignored so they aren't duplicated. Update steps, and how to seal it later, are in `web/README.md`.
+Published from the public repo https://github.com/DRucci-88/sweet-tingling to https://drucci-88.github.io/sweet-tingling/ by its Pages workflow. `web/` itself is the clone of that repo (its own `.git`): update = commit and push from `web/`. It's unencrypted by choice. In this 3D repo the photos, `content.js` and `photos.js` stay git-ignored so they aren't duplicated. Because of the nested `.git`, new files added in `web/` don't show in the 3D repo's `git status`. Making it private later needs a fresh GitHub repo, since the plain files stay in this one's history; `web/README.md` covers the vault tool.
