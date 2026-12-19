@@ -10,6 +10,7 @@ An interactive 3D bedroom made as a gift. "Sweet Tingling" is a nickname, short 
 |---|---|
 | Neon sign "Sweet Tingling" | Welcome: intro and a map of the room |
 | Polaroids on the fairy-light strings | Moments: a timeline of photobooth strips and selfies together (2023 to 2026) |
+| Suitcases and instant camera by the bed | Trips: a boarding pass for each getaway, then a day-by-day journal with photo strips and a postcard |
 | Vanity mirror with bulbs | Mirror: her best selfies cycle in the glass, plus a grid and "the mirror says" compliments |
 | Ring light and phone on a tripod | Photobooth: live camera, 4-shot strip or polaroid, 4 frames, save or share |
 | Clothes rack and standing mirror | Lookbook: outfit photos as a little fashion zine |
@@ -23,7 +24,7 @@ You can also:
 - Toggle day and night. Night is picked automatically between 18:00 and 06:00.
 - Orbit and zoom around the room, and watch the camera fly to each spot.
 - Watch the falling petals, sparkles and butterflies, the swaying sheer curtains, the painted garden outside the window (stars and fireflies at night), and the selfies crossfading in the mirrors.
-- Jump to a section with a deep link: `#home`, `#moments`, `#mirror`, `#booth`, `#lookbook`, `#garden`, `#tea`, `#reasons`, `#letter`.
+- Jump to a section with a deep link: `#home`, `#moments`, `#trips`, `#mirror`, `#booth`, `#lookbook`, `#garden`, `#tea`, `#reasons`, `#letter`.
 - Use the arrow keys to move between sections and Esc to close.
 - Use it on a phone, where the panel becomes a bottom sheet and lighter lightmaps load.
 
@@ -62,6 +63,7 @@ Every push to `main` deploys to GitHub Pages through `.github/workflows/pages.ym
 ## Changing the words or photos
 
 - Words: edit `content.js` and reload.
+- A new trip: add its photos to `trips` in `tools/photo_picks.json` (each with a `trip` and `stop` key; photos with a caption are the stop's featured prints, the rest appear behind "+ N more photos"), run the photo tool, then add the trip to `TRIPS.list` in `content.js` (newest first: days, stops with the same keys, a postcard; optional `via`, `passNote`, `theme: "wedding"` and `tag.heart` style the pass, route and luggage tag). A photo without an EXIF date can take `"date"` in `photo_picks.json`. The suitcase gets a luggage tag for it automatically (up to 3 show).
 - Photos: edit `tools/photo_picks.json` (ids are archive file names without extension; `slots` maps `Pic_M01..M10`, `Pic_F01`, `Pic_F02`, `Pic_Phone` in the room), then run `python tools/build_photos.py`. It reads the photo archive in the `3D` workspace (`SweetTingling/`), which is not in this repo.
 - Sources can be JPG, PNG, WebP or iPhone HEIC (HEIC needs `python -m pip install pillow-heif`). Every photo comes out as an EXIF-free JPG (no GPS) in sRGB, with iPhone Display P3 colors converted. A photo that isn't in the archive's `manifest.csv` takes its date from its own EXIF.
 

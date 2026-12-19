@@ -77,7 +77,7 @@ async function loadModule(name) {
   await unlocked;
   return import(URL.createObjectURL(new Blob([await openSealed(`./vault/${name}.bin`)], { type: "text/javascript" })));
 }
-const [{ SITE, ORDER, SECTIONS, HOME, COPY, COMPLIMENTS, POEMS, REASONS, LETTER, TEA }, { PHOTOS, SETS, SLOTS }] =
+const [{ SITE, ORDER, SECTIONS, HOME, COPY, COMPLIMENTS, POEMS, REASONS, LETTER, TEA, TRIPS = { list: [] } }, { PHOTOS, SETS, SLOTS }] =
   await Promise.all([loadModule("content"), loadModule("photos")]);
 
 async function hydrate(root) {
@@ -96,6 +96,7 @@ const VIEWS = {   // direction from the object toward the camera (three.js axes)
   mirror: { dir: [1, 0.14, 0.32], dist: 3.2, ty: 0.32 }, booth: { dir: [1, 0.16, 0.6], dist: 3.3, ty: 0.42 },
   lookbook: { dir: [0.45, 0.12, 1], dist: 3.9, ty: 0.22 }, garden: { dir: [1, 0.08, 0.22], dist: 4.0, ty: 0.48 },
   reasons: { dir: [0.3, 0.45, 1], dist: 1.25, ty: 0 }, letter: { dir: [0.25, 1.3, 0.55], dist: 1.45, ty: 0 },
+  trips: { dir: [0.22, 0.58, 1], dist: 3.0, ty: -0.03, sx: 0.13 },
 };
 const HOME_TARGET = new THREE.Vector3(0, 0.95, 0);
 const canvas = $("#scene");
@@ -262,7 +263,7 @@ const glowTex = (() => {
 })();
 
 // ================================================================ room
-const anim = {}, pickables = [], picMeshes = {}, mirrors = {};
+const anim = {}, pickables = [], picMeshes = {}, mirrors = {}, tagMeshes = {};
 const anchors = {};
 let room, glowPoints, jarPos = new THREE.Vector3(1.55, 0.7, -2.72), windowPos = new THREE.Vector3(-2.9, 1.8, -0.8);
 const nodeToKey = Object.fromEntries(Object.entries(SECTIONS).map(([k, s]) => [s.node, k]));
@@ -287,6 +288,7 @@ gltfLoader.load("./assets/room.glb", (gltf) => {
     o.userData.section = sec;
     if (n === "Sky") { o.material = skyMat; o.renderOrder = -1; if (sec) pickables.push(o); }
     else if (n.startsWith("Pic_")) { o.material = picMat(); picMeshes[n] = o; if (sec) pickables.push(o); }
+    else if (n.startsWith("Tag_")) { o.material = picMat(); tagMeshes[n] = o; if (sec) pickables.push(o); }
     else if (n.startsWith("Mirror_")) { o.material = mirrorMat(); mirrors[n] = { mesh: o }; if (sec) pickables.push(o); }
     else if (n.startsWith("Sheer_")) {
       o.material = n.includes("Win") ? sheerMat([1, 0, 0], 0.05, n.endsWith("R") ? 1.7 : 0) : sheerMat([0, 0, 1], 0.045, n.endsWith("R") ? 2.4 : 0.6);
@@ -306,6 +308,7 @@ gltfLoader.load("./assets/room.glb", (gltf) => {
   const jar = room.getObjectByName("Glass_Jar"); if (jar) jar.getWorldPosition(jarPos);
   buildGlows(glows);
   fitPlaneAspects();
+  setupTags();
   unlocked.then(loadRoomPhotos);
 });
 
@@ -624,6 +627,131 @@ function initTea() {
   $("#talk").onclick = draw;
 }
 
+// ================================================================ trips: luggage tags in the room + boarding passes and a journal
+// one tag per trip on the suitcase handle (newest on Tag_0); tags without a trip are hidden
+function setupTags() {
+  for (let k = 0; k < 3; k++) {
+    const m = tagMeshes["Tag_" + k], str = tagMeshes[`Tag_${k}_Str`], trip = TRIPS.list[k];
+    if (!m) continue;
+    if (!trip) { m.visible = false; if (str) str.visible = false; continue; }
+    const aspect = planeAspect(m.geometry);
+    document.fonts.ready.then(() => { m.material.uniforms.map.value = tagTexture(trip, TRIPS.list.length - k, aspect); });
+  }
+}
+function tagTexture(t, num, aspect) {
+  const H = 512, W = Math.round(H * aspect), c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d"), col = t.tag?.color || "#f6c9d6", ink = t.tag?.ink || "#b4577a";
+  x.fillStyle = col; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(255,255,255,0.9)"; x.lineWidth = 5; x.setLineDash([16, 10]); x.strokeRect(16, 16, W - 32, H - 32); x.setLineDash([]);
+  x.fillStyle = "#fff8f4"; x.beginPath(); x.arc(W / 2, 50, 24, 0, Math.PI * 2); x.fill();           // reinforced hole
+  x.strokeStyle = ink; x.lineWidth = 5; x.stroke();
+  x.fillStyle = "#7a5a68"; x.beginPath(); x.arc(W / 2, 50, 10, 0, Math.PI * 2); x.fill();
+  x.fillStyle = ink; x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = "700 24px Quicksand, sans-serif";
+  x.fillText(`TRIP N° ${String(num).padStart(2, "0")}`, W / 2, 112);
+  x.save(); x.translate(W / 2, H * 0.56); x.rotate(-Math.PI / 2);                                       // place name, vertical
+  let fs = 96;
+  const setF = () => (x.font = `${fs}px "Great Vibes", cursive`);
+  setF();
+  while (x.measureText(t.place).width > H * 0.5 && fs > 36) { fs -= 4; setF(); }
+  x.fillText(t.place, 0, 4); x.restore();
+  if (t.tag?.heart) {                                                                                  // little heart
+    const hx = W / 2, hy = H - 92, r = 11;
+    x.beginPath(); x.moveTo(hx, hy + r * 1.4);
+    x.bezierCurveTo(hx - r * 2.2, hy, hx - r, hy - r * 1.5, hx, hy - r * 0.4);
+    x.bezierCurveTo(hx + r, hy - r * 1.5, hx + r * 2.2, hy, hx, hy + r * 1.4); x.fill();
+  }
+  x.font = "700 22px Quicksand, sans-serif";
+  x.fillText((t.tag?.sub || "").toUpperCase(), W / 2, H - 46);
+  return rawTex(new THREE.CanvasTexture(c));
+}
+
+const tripPhotos = (key) => (SETS.trips || []).filter((p) => p.trip === key);
+const dfmt = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", o);
+function fmtRange(a, b) {
+  const A = new Date(a + "T12:00:00"), B = new Date(b + "T12:00:00");
+  return A.getMonth() === B.getMonth() && A.getFullYear() === B.getFullYear()
+    ? `${A.getDate()}–${B.getDate()} ${dfmt(b, { month: "short", year: "numeric" })}`
+    : `${dfmt(a, { day: "numeric", month: "short" })} – ${dfmt(b, { day: "numeric", month: "short", year: "numeric" })}`;
+}
+const passHTML = (t, on) => `
+  <button class="pass${on ? " on" : ""}${t.theme ? " t-" + t.theme : ""}" data-trip="${t.key}">
+    <span class="p-top"><b>boarding pass</b><span>${t.icon || "🧳"} ${esc(t.region || "")}</span></span>
+    <span class="p-route"><span><small>from</small><b>${esc(TRIPS.pass.from)}</b></span><i>${t.via || (t.by === "plane" ? "✈️" : t.by === "car" ? "🚗" : "🚃")}</i><span><small>to</small><b>${esc(t.place)}</b></span></span>
+    <span class="p-meta"><span><small>passengers</small>${esc(TRIPS.pass.passengers)}</span><span><small>dates</small>${fmtRange(t.from, t.to)}</span><span><small>seat</small>${esc(TRIPS.pass.seat)}</span></span>
+    <span class="p-stub"><span class="bars"></span><small>${t.days.length} days · ${t.passNote ? esc(t.passNote) : `by ${esc(t.by)} · class: ${esc(TRIPS.pass.class)}`}</small></span>
+  </button>`;
+function routeSVG(t) {
+  const W = 320, H = 92, byStop = t.days.length <= 2;
+  const items = byStop
+    ? t.days.flatMap((d) => d.stops.map((st) => ({ attr: `data-stop="${st.key}"`, label: st.name, icon: st.icon })))
+    : t.days.map((d, i) => ({ attr: `data-day="${i}"`, label: `Day ${i + 1}: ${d.title}`, icon: d.stops[0].icon }));
+  const n = items.length;
+  const pts = items.map((_, i) => [24 + (i * (W - 48)) / Math.max(1, n - 1), byStop ? (i % 2 ? 68 : 30) : 54 + Math.sin(i * 1.25 + 0.6) * 18]);
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < n; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2; d += ` C${mx},${y0} ${mx},${y1} ${x1},${y1}`; }
+  return `<div class="route${byStop ? " by-stop" : ""}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}" /></svg>${items.map((it, i) => `
+    <button class="rdot" ${it.attr} style="left:${((pts[i][0] / W) * 100).toFixed(2)}%;top:${((pts[i][1] / H) * 100).toFixed(2)}%" aria-label="${esc(it.label)}"><b>${i + 1}</b><i>${it.icon}</i></button>`).join("")}</div>`;
+}
+function journalHTML(t) {
+  const ph = tripPhotos(t.key), idx = new Map(ph.map((p, i) => [p.id, i])), pc = t.postcard;
+  const stops = t.days.reduce((n, d) => n + d.stops.length, 0);
+  return `
+    <div class="trip-head"><h3>${esc(t.title)}</h3><p>${esc(t.intro)}</p>
+      <p class="trip-stats"><span>${t.days.length} days</span><span>${stops} stops</span><span>${ph.length} photos</span></p></div>
+    ${routeSVG(t)}
+    ${t.days.map((d, i) => `
+    <section class="day" id="tday-${i}">
+      <div class="stamp" style="--r:${(i % 2 ? 1 : -1) * (5 + ((i * 7) % 6))}deg"><span>day ${i + 1}</span><b>${dfmt(d.date, { day: "numeric", month: "short" })}</b><span>${dfmt(d.date, { weekday: "short" })}</span></div>
+      <h4>${esc(d.title)}</h4>
+      ${d.stops.map((s) => {
+        // captioned photos are the stop's featured prints (at least 6 show); the rest wait behind "+ N more"
+        const all = ph.filter((p) => p.stop === s.key), want = Math.min(6, all.length);
+        const shown = new Set(all.filter((p) => p.caption).map((p) => p.id));
+        for (const p of all) { if (shown.size >= want) break; shown.add(p.id); }
+        const more = all.length - shown.size;
+        return `
+      <div class="stop" id="tstop-${s.key}">
+        <p class="stop-name"><span>${s.icon}</span>${esc(s.name)}</p>
+        <p class="stop-note">${esc(s.note)}</p>
+        <div class="prints">${all.map((p) => `
+          <button class="${shown.has(p.id) ? "" : "extra"}" data-lb="trip:${t.key}" data-i="${idx.get(p.id)}">${imgTag(p.id, "t")}${p.caption ? `<span class="cap">${esc(p.caption)}</span>` : ""}</button>`).join("")}</div>
+        ${more ? `<button class="more-btn" data-more="${more}">+ ${more} more photo${more > 1 ? "s" : ""}</button>` : ""}
+      </div>`;
+      }).join("")}
+    </section>`).join("")}
+    ${pc ? `
+    <div class="postcard" id="postcard" role="button" tabindex="0" aria-label="Turn the postcard over"><div class="pc-flip">
+      <div class="pc-face pc-front">${imgTag(pc.photo, "m")}<span class="pc-hello">${esc(pc.front)}</span></div>
+      <div class="pc-face pc-back"><p>${esc(pc.back)}</p><span class="pc-sign">${esc(pc.sign)}</span>
+        <span class="pc-stamp">${t.icon || "💌"}</span><span class="pc-to">to: ${esc(SITE.name)}<br />the pink room</span></div>
+    </div></div>
+    <p class="small center">tap the postcard to turn it over</p>` : ""}`;
+}
+function initTrips() {
+  if (!TRIPS.list.length) return;
+  const show = (key) => {
+    const t = TRIPS.list.find((x) => x.key === key) || TRIPS.list[0], J = $("#journal");
+    pBody.querySelectorAll(".pass").forEach((b) => b.classList.toggle("on", b.dataset.trip === t.key));
+    J.innerHTML = journalHTML(t);
+    J.className = t.theme ? "t-" + t.theme : "";
+    J.querySelectorAll("[data-lb]").forEach((b) => (b.onclick = () => openLightbox(b.dataset.lb, +b.dataset.i)));
+    J.querySelectorAll(".more-btn").forEach((b) => (b.onclick = () => {
+      const st = b.closest(".stop"), open = st.classList.toggle("open"), n = +b.dataset.more;
+      b.textContent = open ? "show fewer" : `+ ${n} more photo${n > 1 ? "s" : ""}`;
+      if (!open) st.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }));
+    J.querySelectorAll(".rdot").forEach((b) => (b.onclick = () =>
+      $(b.dataset.stop ? "#tstop-" + b.dataset.stop : "#tday-" + b.dataset.day)?.scrollIntoView({ behavior: "smooth", block: "start" })));
+    const pc = $("#postcard");
+    if (pc) { pc.onclick = () => pc.classList.toggle("flipped"); pc.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pc.click(); } }; }
+    hydrate(J);
+  };
+  pBody.querySelectorAll(".pass").forEach((b) => (b.onclick = () => show(b.dataset.trip)));
+  show(TRIPS.list[0].key);
+}
+
 // ================================================================ hotspots
 const hsLayer = $("#hotspots");
 function buildHotspots() {
@@ -777,6 +905,11 @@ const RENDER = {
     <div id="poemBox"></div>
     <div class="dots" id="poemDots">${POEMS.map((_, i) => `<button data-p="${i}" aria-label="Poem ${i + 1}"></button>`).join("")}</div>
     <div class="poemnav"><button class="btn ghost" id="poemPrev">‹ previous</button><button class="btn" id="poemNext">next poem ›</button></div>`,
+  trips: () => `
+    <p class="lead">${esc(TRIPS.lead)}</p>
+    <div class="passes">${TRIPS.list.map((t, i) => passHTML(t, i === 0)).join("")}</div>
+    <div id="journal"></div>
+    <p class="tip center">${esc(TRIPS.more)}</p>`,
   reasons: () => `
     <div class="jarbox">
       <p class="lead">${esc(COPY.reasons)}</p>
@@ -814,7 +947,7 @@ const RENDER = {
 };
 const AFTER = {
   home: () => pBody.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => open(b.dataset.go))),
-  garden: initGarden, reasons: initReasons, booth: initBooth, tea: initTea,
+  garden: initGarden, reasons: initReasons, booth: initBooth, tea: initTea, trips: initTrips,
   letter: () => { setTimeout(() => $("#env")?.classList.add("open"), 350); letterLift = 1; },
 };
 
@@ -1034,7 +1167,8 @@ function showResult(c) {
 const lb = { open: false, list: [], i: 0, set: "" };
 function openLightbox(set, i) {
   lb.set = set;
-  lb.list = SETS[set].map((p) => ({ id: p.id, cap: p.caption || p.title, note: p.note }));
+  const src = set.startsWith("trip:") ? (SETS.trips || []).filter((p) => p.trip === set.slice(5)) : SETS[set];
+  lb.list = src.map((p) => ({ id: p.id, cap: p.caption || p.title, note: p.note }));
   lb.open = true; $("#lightbox").classList.add("open"); $("#lightbox").setAttribute("aria-hidden", "false");
   showLb(i);
 }

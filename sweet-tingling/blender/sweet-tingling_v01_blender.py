@@ -2,6 +2,7 @@
 # Pure-Blender pipeline, run headless so the open Blender stays free:
 #   blender -b -P sweet-tingling_v01_blender.py -- build preview              (day layout check render)
 #   blender -b -P sweet-tingling_v01_blender.py -- build previewnight previewseat   (night look, view from the armchair)
+#   blender -b -P sweet-tingling_v01_blender.py -- build previewtrips   (close-up of the suitcases, day + night)
 #   blender -b -P sweet-tingling_v01_blender.py -- build bake export save size=4096 samples=128
 # Stages: build (geometry + UV), preview (Cycles still to images/), bake (day + night lightmaps to
 # web/assets/bake-day.jpg / bake-night.jpg + half-size -2k copies for phones), export (web/assets/room.glb,
@@ -13,6 +14,7 @@
 #   Glass_<Name>     glass (not baked)                  Sky           window sky (not baked)
 #   Bulb_<..>        fairy-light bulbs (baked; the site adds twinkling glow sprites on them)
 #   Seat_Eye / Seat_Look  empties: the seated camera in the tea armchair (Tea for Two)
+#   Tag_<k>      luggage tags on the suitcase (not baked; the site draws one label per trip, hides the rest)
 import bpy, bmesh, math, os, random, sys
 import numpy as np
 from mathutils import Vector, Matrix, Euler
@@ -21,10 +23,10 @@ PROJ = r"C:\le\3d\sweet-tingling"
 ASSETS = os.path.join(PROJ, "web", "assets")
 IMAGES = os.path.join(PROJ, "images")
 BLEND = os.path.join(PROJ, "blender", "sweet-tingling_v01.blend")
-DATE = "2026-12-17"
+DATE = __import__("datetime").date.today().isoformat()
 FONT_SCRIPT = r"C:\Windows\Fonts\segoescb.ttf"
 FONT_SCRIPT_THIN = r"C:\Windows\Fonts\segoesc.ttf"
-NOBAKE = ("Sky", "Pic_", "Mirror_", "Sheer_", "Glass_")
+NOBAKE = ("Sky", "Pic_", "Mirror_", "Sheer_", "Glass_", "Tag_")
 PI = math.pi
 
 random.seed(14)
@@ -890,6 +892,110 @@ def build():
         sph(f"FloorPetal_{k}", 0.025, (random.uniform(-2.3, -0.9), random.uniform(-0.2, 1.7), 0.024), [P["blos1"], P["blos2"], P["white"]][k % 3],
             scale=(1, 0.65, 0.15), sub=1, rot=(0, 0, random.uniform(0, PI)))
 
+    # ---------------- travel suitcases + instant camera (Trips), right side of the room by the bed
+    # Everything sits in a local frame (x along the cases, -y = front) turned by syaw. No random() here, so the
+    # rest of the room is unchanged. Tag_0..2 are luggage tags the site labels per trip (not baked).
+    sx0, sy0, syaw = 2.33, 1.05, -0.28
+    g = empty("Click_Trips", (sx0, sy0, 0.25))
+
+    def tl(x, y, z, yaw=syaw, ox=sx0, oy=sy0):   # local -> world position
+        v = Matrix.Rotation(yaw, 3, 'Z') @ Vector((x, y, 0))
+        return (ox + v.x, oy + v.y, z)
+
+    def tr(e=(0, 0, 0), yaw=syaw):   # local euler -> world euler
+        return (Matrix.Rotation(yaw, 3, 'Z') @ Euler(e).to_matrix()).to_euler()
+
+    def case(pfx, L, D, H, z0, col, strap_col, yaw, ox, oy, straps):
+        zc, zs = z0 + H / 2, z0 + H * 0.72
+
+        def at(x, y, z):
+            return tl(x, y, z, yaw, ox, oy)
+        R = tr((0, 0, 0), yaw)
+        box(f"{pfx}Body", (L, D, H), at(0, 0, zc), col, bevel=0.03, rot=R, parent=g)
+        box(f"{pfx}Seam", (L + 0.008, D + 0.008, 0.012), at(0, 0, zs), P["ivory"], bevel=0.005, rot=R, parent=g)
+        for k, x in enumerate(straps):
+            box(f"{pfx}StrapTop_{k}", (0.045, D + 0.012, 0.006), at(x, 0, z0 + H + 0.003), strap_col, bevel=0.002, rot=R, parent=g)
+            for sgn, nm in ((-1, "F"), (1, "B")):
+                box(f"{pfx}Strap{nm}_{k}", (0.045, 0.006, H + 0.012), at(x, sgn * (D / 2 + 0.003), zc), strap_col, bevel=0.002, rot=R, parent=g)
+            box(f"{pfx}Buckle_{k}", (0.052, 0.01, 0.036), at(x, -D / 2 - 0.007, zs), P["gold"], bevel=0.003, rot=R, parent=g)
+        for i, (cx, cy, cz) in enumerate([(a, b, c) for a in (-1, 1) for b in (-1, 1) for c in (0, 1)]):
+            sph(f"{pfx}Corner_{i}", 0.021, at(cx * (L / 2 - 0.01), cy * (D / 2 - 0.01), z0 + 0.012 + cz * (H - 0.024)), P["gold"],
+                scale=(1, 1, 0.9), sub=2, parent=g)
+        for k, x in enumerate((-L * 0.42, L * 0.42)):
+            box(f"{pfx}Latch_{k}", (0.03, 0.012, 0.03), at(x, -D / 2 - 0.006, zs), P["gold"], bevel=0.003, rot=R, parent=g)
+        # handle on the lid, hanging flat against the front face
+        zm, yf = z0 + H * 0.86, -D / 2 - 0.012
+        tube(f"{pfx}Handle", [at(-0.075, yf, zm), at(-0.062, yf, zm - 0.033), at(0.062, yf, zm - 0.033), at(0.075, yf, zm)],
+             0.0065, strap_col, seg=6, parent=g)
+        for k, x in enumerate((-0.075, 0.075)):
+            box(f"{pfx}HandleMount_{k}", (0.022, 0.012, 0.02), at(x, -D / 2 - 0.006, zm), P["gold"], bevel=0.003, rot=R, parent=g)
+        return zm - 0.033, yf
+
+    # big dusty-rose case on the floor, a cream one on top
+    BL, BD, BH = 0.66, 0.44, 0.21
+    hz, hy = case("SuitBig", BL, BD, BH, 0.02, "#DE9AAE", "#B98D6C", syaw, sx0, sy0, (-BL * 0.3, BL * 0.3))
+    syaw2 = syaw + 0.14
+    so = tl(0.03, 0.03, 0)
+    SL, SD, SH, sz0 = 0.48, 0.33, 0.15, 0.236
+    case("SuitSmall", SL, SD, SH, sz0, "#F6E8D7", P["rose"], syaw2, so[0], so[1], (-SL * 0.32,))
+
+    def ts(x, y, z):   # small-case local -> world
+        return tl(x, y, z, syaw2, so[0], so[1])
+
+    # stickers: a heart on the big case, a star on the small one
+    prism("SuitSticker_Heart", heart_pts(0.034), 0.003, tl(0.12, -BD / 2 - 0.0035, 0.085), P["hot"], rot=tr((PI / 2, 0, 0.15)), parent=g)
+    prism("SuitSticker_Star", star_pts(0.024), 0.003, ts(0.12, -SD / 2 - 0.0035, sz0 + 0.07), "#FFE59E", rot=tr((PI / 2, 0, 0.3), syaw2), parent=g)
+    cyl("SuitSticker_Dot", 0.026, 0.003, tl(-0.12, -BD / 2 - 0.0035, 0.075), P["lilac"], seg=24, rot=tr((PI / 2, 0, 0)), bevel=0, parent=g)
+
+    # lilac instant camera standing on the small case
+    ctop = sz0 + SH
+    cyaw = syaw2 - 0.3
+    cc = ts(-0.02, -0.01, 0)
+    CW, CD, CH = 0.12, 0.075, 0.14
+
+    def tc(x, y, z):   # camera local -> world
+        return tl(x, y, z, cyaw, cc[0], cc[1])
+    Rc = tr((0, 0, 0), cyaw)
+    box("CamBody", (CW, CD, CH), tc(0, 0, ctop + CH / 2), "#CDB4EC", bevel=0.018, rot=Rc, parent=g)
+    box("CamTop", (CW - 0.02, CD - 0.02, 0.006), tc(0, 0, ctop + CH + 0.001), "#E3D3F4", bevel=0.003, rot=Rc, parent=g)
+    box("CamSlot", (0.07, 0.004, 0.003), tc(0, 0.012, ctop + CH + 0.004), P["dark"], bevel=0, rot=Rc, parent=g)
+    lz = ctop + CH * 0.42
+    cyl("CamLens", 0.037, 0.03, tc(0, -CD / 2 - 0.012, lz), "#CDB4EC", seg=32, rot=tr((PI / 2, 0, 0), cyaw), parent=g)
+    cyl("CamLensRing", 0.03, 0.008, tc(0, -CD / 2 - 0.029, lz), "#F7F2FB", seg=32, rot=tr((PI / 2, 0, 0), cyaw), parent=g)
+    cyl("CamLensGlass", 0.019, 0.004, tc(0, -CD / 2 - 0.034, lz), P["black"], seg=28, rot=tr((PI / 2, 0, 0), cyaw), bevel=0.001, parent=g)
+    sph("CamLensShine", 0.005, tc(-0.007, -CD / 2 - 0.036, lz + 0.007), P["white"], sub=1, parent=g)
+    box("CamFlash", (0.034, 0.006, 0.022), tc(CW / 2 - 0.026, -CD / 2 - 0.002, ctop + CH - 0.022), "#FBFAFD", bevel=0.002, rot=Rc, parent=g)
+    box("CamFinder", (0.02, 0.006, 0.015), tc(-CW / 2 + 0.022, -CD / 2 - 0.002, ctop + CH - 0.02), P["black"], bevel=0.002, rot=Rc, parent=g)
+    cyl("CamButton", 0.009, 0.008, tc(CW / 2 - 0.022, -CD / 2 - 0.004, ctop + CH * 0.42), "#F7F2FB", seg=16, rot=tr((PI / 2, 0, 0), cyaw), parent=g)
+
+    # two instant prints with trip photos (Pic_T01 flat on the small case, Pic_T02 leaning on the big case)
+    PW, PH, IW, IH = 0.064, 0.1, 0.054, 0.073
+
+    def instant_print(slot, loc, e, yaw):
+        E = tr(e, yaw)
+        M = Matrix.Rotation(yaw, 3, 'Z') @ Euler(e).to_matrix()
+        box(f"Print{slot}", (PW, PH, 0.0016), loc, P["white"], bevel=0.0006, rot=E, parent=g)
+        plane(f"Pic_{slot}", IW, IH, Vector(loc) + M @ Vector((0, 0.007, 0.0012)), m_pic, rot=E, parent=g)
+    instant_print("T01", ts(0.1, 0.02, ctop + 0.0012), (0, 0, -0.35), syaw2)
+    th = 0.3
+    instant_print("T02", tl(0.27, -BD / 2 - 0.006 - PH / 2 * math.sin(th), 0.02 + PH / 2 * math.cos(th)), (PI / 2 - th, 0, 0), syaw)
+
+    # straw sun hat leaning on the big case, a starfish on its lid
+    hn = Matrix.Rotation(syaw, 3, 'Z') @ Vector((math.sin(0.35), 0, math.cos(0.35)))
+    hc = Vector(tl(-BL / 2 - 0.17 * math.cos(0.35), -0.08, 0.02 + 0.17 * math.sin(0.35)))
+    cyl("HatBrim", 0.17, 0.008, hc, "#EBD5A8", seg=40, r2=0.168, rot=tr((0, 0.35, 0)), bevel=0.003, parent=g)
+    sph("HatCrown", 0.085, hc + hn * 0.03, "#EBD5A8", scale=(1, 1, 0.72), sub=2, rot=tr((0, 0.35, 0)), parent=g)
+    torus("HatRibbon", 0.084, 0.011, hc + hn * 0.016, P["rose"], rot=tr((0, 0.35, 0)), seg=(32, 6), parent=g)
+    bow("HatBow", tuple(hc + hn * 0.02 + Matrix.Rotation(syaw, 3, 'Z') @ Vector((0, -0.088, 0))), 0.05, P["rose"], parent=g, yaw=syaw)
+    prism("Starfish", star_pts(0.032, ri=0.42), 0.011, tl(-0.27, -0.14, 0.02 + BH + 0.0055), P["peach"], rot=tr((0, 0, 0.4)), bevel=0.004, parent=g)
+
+    # luggage tags on the big case handle (the site writes one per trip; unused ones are hidden)
+    tag_pts = [(-0.029, -0.1), (0.029, -0.1), (0.029, -0.017), (0.015, 0), (-0.015, 0), (-0.029, -0.017)]
+    for k, (x, tilt, dy) in enumerate(((-0.02, 0.1, 0.0), (0.035, -0.16, 0.004), (-0.05, 0.28, 0.008))):
+        top = Vector(tl(x, hy - 0.012 - dy, hz - 0.012))
+        outline_plane(f"Tag_{k}", tag_pts, top, m_pic, rot=tr((PI / 2, tilt, 0)), parent=g)
+        tube(f"Tag_{k}_Str", [tl(x * 0.6, hy - 0.004, hz + 0.002), tuple(top + Vector((0, 0, -0.006)))], 0.0022, P["cream"], seg=5, parent=g)
+
     # ---------------- lights
     def light(name, kind, loc, energy, color, size=None, rot=None, soft=None):
         L = bpy.data.lights.new(name, kind)
@@ -1047,6 +1153,25 @@ def preview_seat():
     co.location, co.rotation_euler, co.data.lens = old
 
 
+def preview_trips():
+    """Close-up of the travel suitcases (Trips), day and night."""
+    sc = bpy.context.scene
+    co = sc.camera
+    old = (co.location.copy(), co.rotation_euler.copy(), co.data.lens)
+    tgt = wloc(bpy.data.objects["Click_Trips"]) + Vector((0, 0, -0.05))
+    co.location = tgt + Vector((0.55, -1.25, 0.95))
+    co.rotation_euler = (tgt - co.location).to_track_quat('-Z', 'Y').to_euler()
+    co.data.lens = 40
+    for mode in ("day", "night"):
+        set_mode(mode)
+        cycles(48)
+        sc.cycles.use_denoising = True
+        sc.render.resolution_x, sc.render.resolution_y = 1200, 900
+        sc.render.filepath = os.path.join(IMAGES, f"sweet-tingling_v01_blender-preview-trips-{mode}_{DATE}.png")
+        bpy.ops.render.render(write_still=True)
+    co.location, co.rotation_euler, co.data.lens = old
+
+
 def tonemap(rgb, exposure):
     x = np.clip(rgb * exposure, 0, None)
     x = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)   # ACES fit
@@ -1151,6 +1276,8 @@ def main():
             preview("night")
         elif st == "previewseat":
             preview_seat()
+        elif st == "previewtrips":
+            preview_trips()
         elif st == "bake":
             bake("day", size, samples, float(opts.get("expday", 1.0)))
             bake("night", size, samples, float(opts.get("expnight", 1.4)))

@@ -10,6 +10,7 @@ Live: https://drucci-88.github.io/sweet-tingling/ (public, see Deploy below).
 |---|---|---|
 | Neon sign "Sweet Tingling" | Welcome | Intro + map of the room |
 | Polaroids on fairy-light strings above the bed | Moments | Timeline of photobooth strips and selfies together (2023 to 2026) |
+| Vintage suitcases + instant camera by the bed | Trips | Boarding pass per getaway, then a day-by-day journal: route, day stamps, instant-print photo strips, a postcard. One luggage tag per trip on the suitcase |
 | Vanity mirror with bulbs | Mirror | Her best selfies cycle in the mirror; grid + "the mirror says" compliments |
 | Ring light + phone on tripod | Photobooth | Live camera: 4-shot strip or polaroid, 4 frames, save/share (never uploaded) |
 | Clothes rack + standing mirror | Lookbook | Outfit photos as a little fashion zine; the standing mirror cycles them |
@@ -47,7 +48,7 @@ Open http://localhost:8092 (needs internet for the three.js, Draco and font CDNs
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P C:\le\3d\sweet-tingling\blender\sweet-tingling_v01_blender.py -- build bake export save size=4096 samples=128 expday=0.95 expnight=1.35
 ```
 
-That run takes about 5 minutes on the RTX 3050 (OptiX): roughly 2.5 minutes per 4K bake. `build preview` / `build previewnight` / `build previewseat` (view from the armchair) render quick check stills to `images/`. Objects follow a naming contract that `web/main.js` relies on (`Click_*`, `Anim_*`, `Pic_*`, `Mirror_*`, `Sheer_*`, `Glass_*`, `Sky`, `Bulb_*`, `Seat_Eye` / `Seat_Look`); see the script header.
+That run takes about 5 minutes on the RTX 3050 (OptiX): roughly 2.5 minutes per 4K bake. `build preview` / `build previewnight` / `build previewseat` (view from the armchair) render quick check stills to `images/`. Objects follow a naming contract that `web/main.js` relies on (`Click_*`, `Anim_*`, `Pic_*`, `Mirror_*`, `Sheer_*`, `Glass_*`, `Sky`, `Bulb_*`, `Seat_Eye` / `Seat_Look`, `Tag_*`); see the script header. `build previewtrips` renders close-ups of the suitcases.
 
 ## Deploy
 

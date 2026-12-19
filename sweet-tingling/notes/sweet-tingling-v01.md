@@ -41,6 +41,16 @@ A gift site: an interactive 3D bedroom for "Sweet Tingling" (the user's girlfrie
 - **Steam**: point sprites were invisible on the white table. Two curly wisps per cup on a camera-facing quad (white core plus a faint pink-grey halo) read well.
 - **Neon**: emission was 8 (tone-mapped to white). It's now 2.4 for the text, 2.6 for the heart and 2.6 for the subline, with day x0.85 and night x1.35. The NeonGlow light went from 60/8 to 34/4, and the JS halo sprite from 0.42/0.12 to 0.2/0.035. The Welcome view also moved back (dist 5.4, panel offset 0.17) so the whole sign fits.
 
+## Trips (added 2026-12-19)
+
+- Source: `SweetTingling/banyuwangi/` (266 photos, mostly iPhone HEIC, 24 to 30 Nov 2025, one folder per place). The EXIF times gave the day-by-day story. All 233 distinct photos are in (the user asked for as many as possible): 33 burst near-duplicates were dropped by a 256-bit dHash (distance <= 32 within 20 s, sharpest frame kept), and none of the rest were failed shots. 39 carry captions; those are each stop's featured prints (at least 6 show), the rest sit behind a "+ N more photos" button and only load when expanded.
+- **Data model** (like a table with two foreign keys): each trip photo in `photo_picks.json` `trips` carries `trip` + `stop`; `content.js` `TRIPS.list` holds the narrative (days, stops with the same keys, postcard). A new trip is data only, no Blender work.
+- **Room**: `Click_Trips` on the right side of the room by the bed: a dusty-rose case with leather straps, a cream case on top, a lilac instant camera, two instant prints (`Pic_T01`/`Pic_T02` slots), a straw sun hat, a starfish. Built with no `random()` calls and after everything else, so the rest of the room is unchanged.
+- **Luggage tags**: `Tag_0..2` (not baked) hang from the big case handle. `main.js` draws one canvas label per trip (newest on `Tag_0`, "TRIP N° 01", the place name in script) and hides unused tags and their strings.
+- **Vilo pre-wedding (added 2026-12-19)**: `SweetTingling/vilo-prewed/` (75 photos: rings on 5 Jul 2026, the shoot on 20 Jul 2026). 69 kept (6 burst duplicates dropped), 30 captioned. Stops follow the shoot: rings, lakeside, the little house (down on one knee), looking at the white "future home", dancing under the tree, the red string, under one umbrella, face to face on the grass, veil/shoes/lilies, golden hour. The photographer's film edit had no EXIF date, so `photo_picks.json` accepts a `"date"` per photo.
+- **Per-trip options** in `TRIPS.list`: `via` (icon on the pass), `passNote` (stub text), `theme: "wedding"` (ivory and red pass, red stamps, the route drawn as a solid red string), `tag.heart`. Trips of 1 to 2 days get a stop-by-stop zigzag route instead of a day route.
+- **Panel**: boarding pass per trip (newest selected) and a journal: dotted route with day dots, a passport-style stamp per day, instant-print strips per stop (lightbox opens just that trip's photos via `trip:<key>`), and a flip postcard.
+
 ## Gotchas found while testing
 
 - **Hidden browser pane throttles `requestAnimationFrame` and timers.** The loader eased per frame, so it crawled (8 s) even though all assets had loaded in 0.5 s. Fix: time-based easing (`1 - exp(-dt*k)`) and no `setTimeout` in the intro.
