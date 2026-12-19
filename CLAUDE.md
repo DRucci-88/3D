@@ -14,7 +14,7 @@ Context for Claude Code sessions in this folder. Folder layout and naming rules 
 - PC: Windows 11, GPU RTX 3050 6 GB. Shell is PowerShell (Git Bash also available).
 - FreeCAD 1.1, connected through the `neka-nat/freecad-mcp` MCP server (`mcp__freecad__*`). `freecadcmd` is not installed, so headless execution fails: use `execute_code` with FreeCAD open.
 - Blender 5.3 at `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, Cycles on OptiX. The Blender MCP (`mcp__Blender__*`) only works while Blender is open with the MCP add-on running. For long renders run Blender headless (`blender.exe -b ... -P script.py`) so the open Blender stays free.
-- No ffmpeg on PATH: encode video with Blender. Word is installed (PDF via Word COM, SaveAs format 17); no LibreOffice. User Python has matplotlib, python-docx, pymupdf.
+- No ffmpeg on PATH: encode video with Blender. Word is installed (PDF via Word COM, SaveAs format 17); no LibreOffice. User Python has matplotlib, python-docx, pymupdf, Pillow 13 + pillow-heif (reads iPhone HEIC; installed 2026-12-19).
 - three.js sites have no build step: `npx http-server <project>\web -p 8090 -c-1` (they need internet for the CDNs).
 - Other 3D apps may be added later; give each its own subfolder in the project (like `freecad/`, `blender/`).
 

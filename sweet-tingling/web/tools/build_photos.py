@@ -1,10 +1,43 @@
 # Builds the site's photos from the private archive (C:\le\3d\SweetTingling):
 #   web/photos/<id>.jpg (1600 px), <id>_m.jpg (900 px), <id>_t.jpg (480 px): EXIF-free (no GPS), auto-rotated
 #   web/photos.js: photo sizes, dates, captions, sets and 3D slots, read by main.js
+# photo_picks.json: mirror / lookbook / moments = the sections' photos; frames = photos used only in room
+# frames (slots), not listed in any panel; slots = which photo id each Pic_* plane in the room shows.
 # Edit tools/photo_picks.json to change which photos appear where, then run:
 #   python C:\le\3d\sweet-tingling\web\tools\build_photos.py
-import csv, json, os
-from PIL import Image, ImageOps
+# Sources can be JPG, PNG, WebP or iPhone HEIC/HEIF (HEIC needs: python -m pip install pillow-heif).
+# The date comes from manifest.csv, or from the photo's own EXIF date if it isn't in the manifest.
+# Wide-gamut photos (iPhone Display P3) are converted to sRGB, since the output JPGs carry no color profile.
+import csv, io, json, os
+from PIL import Image, ImageCms, ImageOps
+
+try:
+    from pillow_heif import register_heif_opener
+    register_heif_opener()  # lets Image.open read .heic / .heif
+except ImportError:
+    print("note: pillow-heif not installed, HEIC photos can't be read (python -m pip install pillow-heif)")
+
+
+def exif_date(im):
+    """'YYYY-MM-DD' from DateTimeOriginal (or DateTime), '' if the photo has none."""
+    ex = im.getexif()
+    d = ex.get_ifd(0x8769).get(36867) or ex.get(306) or ""
+    return d[:10].replace(":", "-") if len(d) >= 10 else ""
+
+
+SRGB = ImageCms.createProfile("sRGB")
+
+
+def to_srgb(im, icc):
+    """RGB image in sRGB: converts from an embedded non-sRGB profile (e.g. Display P3), else just RGB."""
+    if icc and im.mode == "RGB":
+        try:
+            src = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+            if "srgb" not in ImageCms.getProfileDescription(src).lower():
+                return ImageCms.profileToProfile(im, src, SRGB, renderingIntent=ImageCms.Intent.PERCEPTUAL, outputMode="RGB")
+        except (OSError, ImageCms.PyCMSError):
+            pass
+    return im.convert("RGB")
 
 WEB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 picks = json.load(open(os.path.join(WEB, "tools", "photo_picks.json"), encoding="utf-8"))
@@ -14,18 +47,20 @@ os.makedirs(OUT, exist_ok=True)
 dates = {r["new_path"]: r["date"] for r in csv.DictReader(open(os.path.join(ARCH, "manifest.csv"), encoding="utf-8"))}
 
 photos = {}
-for set_name in ("mirror", "lookbook", "moments"):
-    for p in picks[set_name]:
+for set_name in ("mirror", "lookbook", "moments", "frames"):
+    for p in picks.get(set_name, []):
         if p["id"] in photos:
             continue
-        im = ImageOps.exif_transpose(Image.open(os.path.join(ARCH, p["src"]))).convert("RGB")
+        raw = Image.open(os.path.join(ARCH, p["src"]))
+        date = dates.get(p["src"], "")[:10] or exif_date(raw)
+        im = to_srgb(ImageOps.exif_transpose(raw), raw.info.get("icc_profile"))
         if p.get("rotate"):
             im = im.rotate(p["rotate"], expand=True)
         for suffix, size, q in (("", 1600, 84), ("_m", 900, 82), ("_t", 480, 80)):
             c = im.copy()
             c.thumbnail((size, size), Image.LANCZOS)
             c.save(os.path.join(OUT, f"{p['id']}{suffix}.jpg"), "JPEG", quality=q, optimize=True, progressive=True)  # no exif= : metadata dropped
-        photos[p["id"]] = {"w": im.width, "h": im.height, "date": dates.get(p["src"], "")[:10]}
+        photos[p["id"]] = {"w": im.width, "h": im.height, "date": date}
         print("ok", p["id"], im.size)
 
 sets = {k: [{kk: vv for kk, vv in p.items() if kk != "src"} for p in picks[k]] for k in ("mirror", "lookbook", "moments")}
